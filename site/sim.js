@@ -185,6 +185,51 @@ export class Practiser {
   }
 }
 
+// Each skill has three ways in, and a parent who decides when to try another. See examples/another_way.rs.
+// Skills: { slow, ways: [tries before it shows, or 0 if it never works] }
+const SILENT = [20, 150], CLIMB = [40, 150];
+export function waysWorld(random) {
+  const slow = Array.from({ length: 16 }, (_, i) => i >> 3);
+  for (let i = 15; i; i--) { const j = Math.floor(random() * (i + 1)); [slow[i], slow[j]] = [slow[j], slow[i]]; }
+  return slow.map((k) => {
+    let ways;
+    do ways = [0, 1, 2].map(() => (random() < .5 ? (.7 + .6 * random()) * SILENT[k] : 0)); while (!ways.some(Boolean));
+    return { slow: k, ways };
+  });
+}
+export class Raised {
+  constructor(patience, kept, world, seed) {
+    Object.assign(this, { patience, kept, random: rng(seed), square: 36, steps: 0, heat: 2, spell: 0, felt: [], sum: 0, reached: 0 });
+    this.skills = world.map((w) => ({ ...w, done: [0, 0, 0], way: 0, tries: 0, best: 0, here: [], wrong: [], better: 0, surprise: 1 }));
+  }
+  mean() { return this.skills.reduce((x, k) => x + k.best, 0) / 16; }
+  level(k) { return k.ways[k.way] ? Math.min(1, Math.max(0, (k.done[k.way] - k.ways[k.way]) / CLIMB[k.slow])) : 0; }
+  step() {
+    if (this.spell) { if (!--this.spell) { this.felt = []; this.sum = 0; } } else if (this.felt.length === 100 && this.sum < 5) this.spell = 50;
+    const s = this.square, share = (a) => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+    let b = 3;
+    if (this.steps < 100) b = Math.floor(this.random() * 4);
+    else {
+      const want = [0, 1, 2, 3].map((x) => this.skills[tileOf(move(8, s, x))][this.spell ? 'surprise' : 'better'] / this.heat);
+      const top = Math.max(...want), e = want.map((w) => Math.exp(w - top));
+      let r = this.random() * e.reduce((x, y) => x + y, 0);
+      for (let i = 0; i < 4; i++) { if (r < e[i]) { b = i; break; } r -= e[i]; }
+    }
+    const k = this.skills[tileOf(s)], right = this.random() < (k.best >= 1 ? 1 : this.level(k)) ? 1 : 0;
+    k.done[k.way]++; k.tries++; k.best = Math.max(k.best, this.level(k));
+    k.here.push(right); if (k.here.length > 20) k.here.shift();
+    k.wrong.push(1 - right); if (k.wrong.length > 100) k.wrong.shift();
+    if (k.best < 1 && k.tries >= this.patience * SILENT[k.slow] && share(k.here) < .15) { k.done[k.way] *= this.kept; k.way = (k.way + 1) % 3; k.tries = 0; k.here = []; }
+    const q = k.wrong, h = q.length >> 1;
+    k.better = q.length < 20 ? 0 : Math.max(0, share(q.slice(0, h)) - share(q.slice(h)));
+    k.surprise = share(q.slice(-20));
+    if (!this.spell) { this.felt.push(k.better); this.sum += k.better; if (this.felt.length > 100) this.sum -= this.felt.shift(); }
+    if (this.steps >= 100) this.heat = Math.max(.01, this.heat * .995);
+    this.square = move(8, s, b); this.steps++;
+    if (!this.reached && this.mean() >= .9) this.reached = this.steps;
+  }
+}
+
 export function average(options, worlds = 20, steps = 5000, seed = 1) {
   let exam = 0, recent = 0;
   for (let i = 0; i < worlds; i++) {

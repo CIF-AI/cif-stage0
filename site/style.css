@@ -124,3 +124,5 @@ footer{border-top:1px solid var(--line);padding:36px clamp(20px,4vw,44px) 88px}f
 
 .tv{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.tv dl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin:10px 0 0;font-size:14px}.tv dd{margin:0;text-align:right;font-weight:650;font-variant-numeric:tabular-nums}.toy .tv h3{margin-bottom:8px}
 @media(max-width:680px){.tv{grid-template-columns:1fr 1fr;gap:22px 16px}}
+
+.tv.three{grid-template-columns:repeat(3,1fr)}@media(max-width:680px){.tv.three{grid-template-columns:1fr 1fr}}

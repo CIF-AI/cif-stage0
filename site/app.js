@@ -1,4 +1,4 @@
-import { Learner, average, Grower, Wanderer, isStatic, Practiser } from './sim.js';
+import { Learner, average, Grower, Wanderer, isStatic, Practiser, Raised, waysWorld } from './sim.js';
 const $ = (s, e = document) => e.querySelector(s);
 const pct = (x) => `${Math.round(x * 100)}%`;
 history.scrollRestoration = 'manual'; // a return visit starts with the recall questions
@@ -311,6 +311,52 @@ $('#network').innerHTML = bar('Presses at random', 100, 'blue')
   fresh(); draw(); new MutationObserver(draw).observe(document.documentElement, { attributes: true });
 }
 
+// ---- 6e. another way (audit/results-another-way.md)
+{
+  const KINDS = [['soon', .5], ['her', 1.5], ['late', 5]], ALL = 20000, go = $('#aw-go'), note = $('#aw-note');
+  const cells = KINDS.map(([k]) => $(`#aw-${k}`)), picks = [...document.querySelectorAll('#aw-kept button')];
+  const nice = (n) => n.toLocaleString('en-GB');
+  let kids, run = 0, kept = .5;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const draw = () => {
+    const on = css('--two'), off = css('--dark'), dot = css('--one'), ring = css('--surface');
+    kids.forEach((d, i) => {
+      const c = $('canvas', cells[i]), x = c.getContext('2d'), u = c.width / 8, w = 2 * u;
+      x.clearRect(0, 0, c.width, c.width);
+      d.skills.forEach((k, t) => {
+        const left = (t % 4) * w, top = (t >> 2) * w;
+        x.fillStyle = off; x.fillRect(left + 2, top + 2, w - 4, w - 4);
+        x.globalAlpha = k.best; x.fillStyle = on; x.fillRect(left + 2, top + 2, w - 4, w - 4); x.globalAlpha = 1;
+        if (k.slow) { x.strokeStyle = dot; x.lineWidth = 5; x.strokeRect(left + 6, top + 6, w - 12, w - 12); }
+        for (let j = 0; j < 3; j++) { x.beginPath(); x.arc(left + w / 2 + (j - 1) * 19, top + w - 21, 6.5, 0, 7); x.fillStyle = ring; x.globalAlpha = k.way === j ? 1 : .35; x.fill(); x.globalAlpha = 1; }
+      });
+      x.beginPath(); x.arc((d.square % 8 + .5) * u, ((d.square >> 3) + .5) * u, u * .4, 0, 7); x.fillStyle = dot; x.fill(); x.lineWidth = u * .12; x.strokeStyle = ring; x.stroke();
+      $('.aw-k', cells[i]).textContent = pct(d.mean());
+      $('.aw-s', cells[i]).textContent = d.reached ? nice(d.reached) : d.steps >= ALL ? 'never' : 'not yet';
+    });
+    $('#aw-steps').textContent = nice(kids[0].steps);
+  };
+  const fresh = () => { const world = waysWorld(Math.random); kids = KINDS.map(([, p]) => new Raised(p, kept, world, newSeed())); };
+  picks.forEach((p) => { p.onclick = () => { if (go.hidden) return; kept = +p.dataset.k; picks.forEach((q) => q.setAttribute('aria-pressed', q === p)); fresh(); draw(); }; });
+  go.onclick = () => {
+    const me = ++run, t0 = performance.now(), ms = 16000;
+    fresh(); go.hidden = true; picks.forEach((p) => { p.disabled = true; }); note.textContent = 'The three small dots on each tile are its three ways. The bright one is the way being tried now.';
+    const to = (n) => kids.forEach((d) => { while (d.steps < n) d.step(); });
+    const done = () => {
+      go.textContent = 'Run it again'; go.hidden = false; picks.forEach((p) => { p.disabled = false; }); $('#aw-after').hidden = false;
+      note.innerHTML = kept === 1 ? 'Nothing was lost by changing. Now try it with all the practice lost.' : `The impatient parent’s child ended at <b>${pct(kids[0].mean())}</b>. Now try it with all the practice kept.`;
+    };
+    if (calm) { to(ALL); draw(); done(); return; }
+    const frame = (now) => {
+      if (me !== run) return;
+      const t = Math.min(1, (now - t0) / ms); to(Math.round(ALL * t ** 1.3)); draw();
+      if (t < 1) requestAnimationFrame(frame); else done();
+    };
+    requestAnimationFrame(frame);
+  };
+  fresh(); draw(); new MutationObserver(draw).observe(document.documentElement, { attributes: true });
+}
+
 // ---- 7. recall: answer from memory, then again after longer and longer gaps
 {
   const CARDS = [
@@ -327,6 +373,7 @@ $('#network').innerHTML = bar('Presses at random', 100, 'blue')
     ['agree-fast', 'Why can a group learn more when its people are slow to agree?', 'Slow learners keep their odd ideas long enough for the group to learn from the good ones.'],
     ['progress', 'What should a curious mind chase, if not the familiar or the surprising?', 'Whatever it is getting better at. That avoids what is already known and what can never be known.'],
     ['ride', 'Two learners get the same lessons, but only one chooses them. Why does the other do worse?', 'Its mistakes are never tried, so they are never corrected.'],
+    ['wait', 'You can’t tell if a child needs more time or another way. In our world, which mistake was safer, and when was the other one fine?', 'Waiting a bit too long. It only cost time. Changing too soon was fine only when the practice carried over to the next way.'],
     ['slow', 'A dot practises whatever it is getting better at. Which skills does it give up on too early?', 'The slow starters. At first they show no improvement, so they look the same as the impossible ones.'],
     ['static', 'One dot seeks surprise and one seeks what it has tried least. Which gets caught by TV static, and why?', 'The surprise seeker. Static never stops being surprising, but it does stop being untried.'],
     ['flat', 'Two dots have both stopped learning. How could you tell which one has finished and which one is stuck?', 'Give them something new. The one that had finished starts learning again. The stuck one never tries it.'],

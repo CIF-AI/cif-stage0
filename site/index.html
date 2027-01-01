@@ -168,6 +168,26 @@
     </div>
   </section>
 
+  <section aria-labelledby="h-aw">
+    <p class="tag">Another way</p>
+    <h2 id="h-aw">Wait, or try another way?</h2>
+    <p>The expert in newborn care told us what she does when something takes longer than expected: she finds another way to help the child over it. The goal stays. The method changes.</p>
+    <p>Here every skill has three ways in. Some work, some never will, and the ones that work show nothing at first. She knows roughly how long each skill usually takes. One parent gives up on a way too soon. Another waits far too long. Which child would you worry about?</p>
+    <div class="toy">
+      <div class="tv three"><div id="aw-soon"><h3>Impatient</h3><canvas width="320" height="320" role="img" aria-label="Board for the child: impatient"></canvas><dl><dt>Skill</dt><dd class="aw-k">0%</dd><dt>90% at step</dt><dd class="aw-s">not yet</dd></dl></div><div id="aw-her"><h3>With her</h3><canvas width="320" height="320" role="img" aria-label="Board for the child: with her"></canvas><dl><dt>Skill</dt><dd class="aw-k">0%</dd><dt>90% at step</dt><dd class="aw-s">not yet</dd></dl></div><div id="aw-late"><h3>Waits too long</h3><canvas width="320" height="320" role="img" aria-label="Board for the child: waits too long"></canvas><dl><dt>Skill</dt><dd class="aw-k">0%</dd><dt>90% at step</dt><dd class="aw-s">not yet</dd></dl></div></div>
+      <p class="note">Step <span id="aw-steps">0</span> of 20,000</p>
+      <p class="row">When you leave a way, how much of that practice stays with the child?</p>
+      <div class="choices" id="aw-kept"><button data-k="1" aria-pressed="false">All of it</button><button data-k="0.5" aria-pressed="true">Half</button><button data-k="0" aria-pressed="false">None</button></div>
+      <div class="choices"><button id="aw-go">Let them grow</button></div>
+      <p id="aw-note" class="note" aria-live="polite">Darker blue means more skilled. Outlined tiles are the slow skills.</p>
+    </div>
+    <div id="aw-after" hidden>
+      <p>In 1,000 worlds, the child with her did best. The typical child reached 90% by step 7,300 with her and by step 11,500 with the parent who waits too long. Both got there in the end.</p>
+      <p><strong>Waiting too long cost time. Changing too soon could cost everything.</strong> With half the practice lost each time, the impatient parent’s child ended near 22%. With all of it kept, that child was fine. So another way is safest when it builds on the last one.</p>
+      <p class="note">Our guess was that waiting too long would be a delay and not a deeper harm, and that held. Her experience helped less than we first thought: one well-chosen patience for every skill came within about 4 points of her. There are no feelings in this model, so it can’t say whether long waiting discourages a child. It is a dot on a board, not advice about children.</p>
+    </div>
+  </section>
+
   <section aria-labelledby="h-names">
     <p class="tag">The names</p>
     <h2 id="h-names">What researchers call it</h2>
@@ -218,7 +238,7 @@
     </ol>
     <p>Nobody here has answered these yet:</p>
     <ul class="steps">
-      <li>Is there a better sign of being stuck than a plateau? For our dot, a plain timer did almost as well.</li>
+      <li>Waiting too long only cost our child time. What if it gets discouraged and stops trying?</li>
       <li>What if two dots can copy each other?</li>
       <li>What if the parent is sometimes wrong?</li>
     </ul>

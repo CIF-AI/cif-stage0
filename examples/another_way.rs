@@ -1,6 +1,7 @@
 //! Skills with more than one way in, and parents who differ in when they try another way.
 //! Design and predictions: audit/PREDICTIONS-ANOTHER-WAY.md
-//! Usage: cargo run --release --example another_way -- [worlds]
+//! Usage: cargo run --release --example another_way -- [worlds] [after]
+//! `after` runs the follow-up written after the main results were seen: a range of patience and of practice kept.
 use rand::{rngs::StdRng, seq::SliceRandom, Rng, SeedableRng};
 use std::collections::VecDeque;
 
@@ -39,7 +40,7 @@ impl Skill {
     }
     fn level(&self) -> f64 { self.silent[self.way].map_or(0.0, |q| ((self.done[self.way] - q) / CLIMB[self.slow]).clamp(0.0, 1.0)) }
     /// One try. Returns true if the way changed afterwards.
-    fn practise(&mut self, rule: Rule, rng: &mut StdRng) -> bool {
+    fn practise(&mut self, rule: Rule, kept: f64, rng: &mut StdRng) -> bool {
         let right = rng.gen::<f64>() < if self.best >= 1.0 { 1.0 } else { self.level() };
         self.done[self.way] += 1.0;
         self.tries += 1.0;
@@ -47,13 +48,13 @@ impl Skill {
         self.here.push_back(right); if self.here.len() > 20 { self.here.pop_front(); }
         self.all.push_back(!right); if self.all.len() > 100 { self.all.pop_front(); }
         let go = self.best < 1.0 && change(rule, self.slow, self.tries, share(&self.here, 0, self.here.len()));
-        if go { self.done[self.way] /= 2.0; self.way = (self.way + 1) % 3; self.tries = 0.0; self.here.clear(); }
+        if go { self.done[self.way] *= kept; self.way = (self.way + 1) % 3; self.tries = 0.0; self.here.clear(); }
         go
     }
 }
 
 /// Every MARK steps: average skill at quick and slow skills, and changes of way so far.
-fn run(rule: Rule, seed: u64) -> Vec<[f64; 3]> {
+fn run(rule: Rule, kept: f64, seed: u64) -> Vec<[f64; 3]> {
     let mut world = StdRng::seed_from_u64(seed); // the same world for every child
     let mut rng = StdRng::seed_from_u64(seed ^ 0x5eed);
     let mut kinds: Vec<usize> = (0..16).map(|i| i / 8).collect();
@@ -76,7 +77,7 @@ fn run(rule: Rule, seed: u64) -> Vec<[f64; 3]> {
             pick
         };
         let t = tile(s);
-        if skills[t].practise(rule, &mut rng) { changes += 1.0; }
+        if skills[t].practise(rule, kept, &mut rng) { changes += 1.0; }
         let (q, n) = (&skills[t].all, skills[t].all.len());
         better[t] = if n < 20 { 0.0 } else { (share(q, 0, n / 2) - share(q, n / 2, n)).max(0.0) };
         surprise[t] = share(q, n.saturating_sub(20), n);
@@ -100,13 +101,14 @@ fn stat(v: &[f64]) -> (f64, f64) {
 
 fn main() {
     let worlds: u64 = std::env::args().nth(1).and_then(|x| x.parse().ok()).unwrap_or(1000);
+    if std::env::args().nth(2).is_some() { return after(worlds); }
     let all = [("alone, never changes", Rule::Never), ("alone, tries another way", Rule::After(20.0)), ("with her", Rule::TimesUsual(1.5)),
         ("impatient parent", Rule::TimesUsual(0.5)), ("waits too long", Rule::TimesUsual(5.0)), ("timer", Rule::Timer(100.0)), ("same patience for everything", Rule::After(130.0))];
     let at = |step: usize| step / MARK - 1;
     let mean = |x: &[f64; 3]| 50.0 * (x[0] + x[1]);
     println!("| Child | Average skill at 8,000 % | Quick | Slow | At 20,000 % | Steps to 50% skill (never counts as 20,000) | Never reached 50% | Changes of way by 8,000 |\n|---|---|---|---|---|---|---|---|");
     let runs: Vec<Vec<Vec<[f64; 3]>>> = std::thread::scope(|sc| {
-        let h: Vec<_> = all.iter().map(|(_, r)| sc.spawn(move || (0..worlds).map(|i| run(*r, 100_000 + i)).collect())).collect();
+        let h: Vec<_> = all.iter().map(|(_, r)| sc.spawn(move || (0..worlds).map(|i| run(*r, 0.5, 100_000 + i)).collect())).collect();
         h.into_iter().map(|x| x.join().unwrap()).collect()
     });
     let pick = |i: usize, f: &dyn Fn(&Vec<[f64; 3]>) -> f64| -> Vec<f64> { runs[i].iter().map(f).collect() };
@@ -131,6 +133,31 @@ fn main() {
     }
 }
 
+/// Written after the main results. How much depends on the patience chosen, and on losing practice?
+fn after(worlds: u64) {
+    let mut rules: Vec<(String, Rule)> = [0.5, 0.8, 1.0, 1.25, 1.5, 2.0, 3.0, 5.0].iter().map(|x| (format!("{x} times the usual"), Rule::TimesUsual(*x))).collect();
+    for t in [60.0, 130.0, 225.0, 400.0] { rules.push((format!("{t} tries for everything"), Rule::After(t))); }
+    for kept in [1.0, 0.5, 0.0] {
+        println!("\n### Practice kept when leaving a way: {:.0}%\n\n| Changes way after no sign for | Average skill at 8,000 % | At 20,000 % | Steps to 50% | Steps to 90% |\n|---|---|---|---|---|", 100.0 * kept);
+        let rows: Vec<String> = std::thread::scope(|sc| {
+            let h: Vec<_> = rules.iter().map(|(name, r)| sc.spawn(move || {
+                let v: Vec<_> = (0..worlds).map(|i| run(*r, kept, 105_000 + i)).collect();
+                let mean = |x: &[f64; 3]| 50.0 * (x[0] + x[1]);
+                let skill = |step: usize| { let (m, e) = stat(&v.iter().map(|r| mean(&r[step / MARK - 1])).collect::<Vec<_>>()); format!("{m:.1} ±{e:.1}") };
+                let reach = |goal: f64| {
+                    let mut t: Vec<usize> = v.iter().map(|r| r.iter().position(|x| mean(x) >= goal).map_or(usize::MAX, |i| (i + 1) * MARK)).collect();
+                    t.sort();
+                    if t[t.len() / 2] == usize::MAX { "not by 20,000".to_string() } else { t[t.len() / 2].to_string() }
+                };
+                format!("| {name} | {} | {} | {} | {} |", skill(MAIN), skill(STEPS), reach(50.0), reach(90.0))
+            })).collect();
+            h.into_iter().map(|x| x.join().unwrap()).collect()
+        });
+        println!("{}", rows.join("\n"));
+    }
+    println!("\nSteps are the median world.");
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -145,13 +172,13 @@ mod tests {
         let mut rng = StdRng::seed_from_u64(1);
         let mut k = Skill::new(1, &mut rng);
         k.silent = [Some(150.0), None, None];
-        for _ in 0..150 { k.practise(Rule::Never, &mut rng); }
+        for _ in 0..150 { k.practise(Rule::Never, 0.5, &mut rng); }
         assert_eq!(k.best, 0.0);
-        for _ in 0..150 { k.practise(Rule::Never, &mut rng); }
+        for _ in 0..150 { k.practise(Rule::Never, 0.5, &mut rng); }
         assert_eq!(k.best, 1.0);
         let mut k = Skill::new(1, &mut rng);
         k.silent = [None, Some(150.0), None];
-        for _ in 0..2000 { k.practise(Rule::Never, &mut rng); }
+        for _ in 0..2000 { k.practise(Rule::Never, 0.5, &mut rng); }
         assert_eq!(k.best, 0.0);
     }
 }
