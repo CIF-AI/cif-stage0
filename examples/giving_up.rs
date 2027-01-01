@@ -1,6 +1,7 @@
 //! Another way, with a child who tries less after failing, and a parent who can give small wins.
 //! Design and predictions: audit/PREDICTIONS-GIVING-UP.md
-//! Usage: cargo run --release --example giving_up -- [worlds]
+//! Usage: cargo run --release --example giving_up -- [worlds] [after]
+//! `after` runs the follow-up written after the main results were seen: how early is early enough?
 use rand::{rngs::StdRng, seq::SliceRandom, Rng, SeedableRng};
 use std::collections::VecDeque;
 
@@ -17,7 +18,7 @@ const CLIMB: [f64; 2] = [40.0, 150.0];
 #[derive(Clone, Copy)]
 struct Rule(f64);
 #[derive(Clone, Copy, PartialEq)]
-enum Wins { None, Before, After }
+enum Wins { None, Before, After, Under { sure: f64, goes_to_it: bool } }
 /// What failing costs, whether a new way brings fresh hope, and how much practice is kept.
 #[derive(Clone, Copy)]
 struct Nature { cost: f64, hope: f64, kept: f64 }
@@ -47,9 +48,9 @@ impl Skill {
     fn cheer(&mut self) { self.sure += 0.2 * (1.0 - self.sure); }
     /// Does the parent give a small win now?
     fn small_win(&mut self, wins: Wins) -> bool {
-        if self.sure < STOPPED { self.helping = true; }
+        if self.sure < (if let Wins::Under { sure, .. } = wins { sure } else { STOPPED }) { self.helping = true; }
         if self.sure >= 0.5 { self.helping = false; }
-        let give = self.best < 1.0 && match wins { Wins::None => false, Wins::Before => self.sure < 0.5, Wins::After => self.helping };
+        let give = self.best < 1.0 && match wins { Wins::None => false, Wins::Before => self.sure < 0.5, Wins::After | Wins::Under { .. } => self.helping };
         if give { self.cheer(); }
         give
     }
@@ -94,7 +95,9 @@ fn run(rule: Rule, wins: Wins, n: Nature, seed: u64) -> (Vec<[f64; 3]>, [f64; 2]
             pick
         };
         let t = tile(s);
-        if skills[t].small_win(wins) { given += 1.0; } else if rng.gen::<f64>() < skills[t].sure { skills[t].practise(rule, n, &mut rng); }
+        // A parent who goes to the dropped skill spends the step there, wherever the child is.
+        let dropped = if let Wins::Under { goes_to_it: true, .. } = wins { (0..16).find(|i| skills[*i].small_win(wins)) } else { None };
+        if dropped.is_some() { given += 1.0; } else if skills[t].small_win(wins) { given += 1.0; } else if rng.gen::<f64>() < skills[t].sure { skills[t].practise(rule, n, &mut rng); }
         let (q, len) = (&skills[t].all, skills[t].all.len());
         better[t] = if len < 20 { 0.0 } else { (share(q, 0, len / 2) - share(q, len / 2, len)).max(0.0) };
         if len > 0 { surprise[t] = share(q, len.saturating_sub(20), len); }
@@ -120,6 +123,7 @@ fn stat(v: &[f64]) -> (f64, f64) {
 
 fn main() {
     let worlds: u64 = std::env::args().nth(1).and_then(|x| x.parse().ok()).unwrap_or(1000);
+    if std::env::args().nth(2).is_some() { return after(worlds); }
     let parents = [("with her", Rule(1.5)), ("impatient", Rule(0.5)), ("waits too long", Rule(5.0))];
     let main = Nature { cost: 0.01, hope: 0.0, kept: 0.5 };
     let sets = [("Main", main), ("Failing costs 0.5%", Nature { cost: 0.005, ..main }), ("Failing costs 2%", Nature { cost: 0.02, ..main }),
@@ -149,6 +153,22 @@ fn main() {
         println!("\nAt step 20,000, in points: B2, her before minus her with none {}. B3, her before minus her after {}. C3, her after minus her with none {}. C2, impatient minus waits too long, no small wins {}.", d(o + 3, o), d(o + 3, o + 6), d(o + 6, o), d(o + 1, o + 2));
         if o > 0 { println!("C1, waits too long, discouraged minus can't be discouraged {}.", d(o + 2, 2)); }
     }
+}
+
+/// Written after the main results. Small wins start when confidence falls under a level, and stop at 50%.
+fn after(worlds: u64) {
+    println!("| Small wins start when confidence is under | Parent goes to the dropped skill | Skill at 8,000 % | At 20,000 % | Small wins given |\n|---|---|---|---|---|");
+    let nature = Nature { cost: 0.01, hope: 0.0, kept: 0.5 };
+    let cases: Vec<(f64, bool)> = [0.05, 0.1, 0.2, 0.3, 0.4, 0.5].iter().flat_map(|x| [(*x, false), (*x, true)]).collect();
+    let rows: Vec<String> = std::thread::scope(|sc| {
+        let h: Vec<_> = cases.iter().map(|(sure, go)| sc.spawn(move || {
+            let v: Vec<_> = (0..worlds).map(|i| run(Rule(1.5), Wins::Under { sure: *sure, goes_to_it: *go }, nature, 115_000 + i).0).collect();
+            let at = |step: usize| { let (m, e) = stat(&v.iter().map(|r| 50.0 * (r[step / MARK - 1][0] + r[step / MARK - 1][1])).collect::<Vec<_>>()); format!("{m:.1} ±{e:.1}") };
+            format!("| {:.0}% | {} | {} | {} | {:.0} |", 100.0 * sure, if *go { "yes" } else { "no" }, at(MAIN), at(STEPS), stat(&v.iter().map(|r| r.last().unwrap()[2]).collect::<Vec<_>>()).0)
+        })).collect();
+        h.into_iter().map(|x| x.join().unwrap()).collect()
+    });
+    println!("{}", rows.join("\n"));
 }
 
 #[cfg(test)]

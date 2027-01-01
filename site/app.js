@@ -357,6 +357,50 @@ $('#network').innerHTML = bar('Presses at random', 100, 'blue')
   fresh(); draw(); new MutationObserver(draw).observe(document.documentElement, { attributes: true });
 }
 
+// ---- 6f. giving up (audit/results-giving-up.md)
+{
+  const KINDS = [['none', 0], ['after', .05], ['before', .5]], ALL = 20000, go = $('#gu-go'), note = $('#gu-note');
+  const cells = KINDS.map(([k]) => $(`#gu-${k}`));
+  let kids, run = 0;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const draw = () => {
+    const on = css('--two'), off = css('--dark'), dot = css('--one'), ring = css('--surface');
+    kids.forEach((d, i) => {
+      const c = $('canvas', cells[i]), x = c.getContext('2d'), u = c.width / 8, w = 2 * u;
+      x.clearRect(0, 0, c.width, c.width);
+      d.skills.forEach((k, t) => {
+        const left = (t % 4) * w, top = (t >> 2) * w;
+        x.fillStyle = off; x.fillRect(left + 2, top + 2, w - 4, w - 4);
+        x.globalAlpha = k.best; x.fillStyle = on; x.fillRect(left + 2, top + 2, w - 4, w - 4); x.globalAlpha = 1;
+        x.fillStyle = ring; x.fillRect(left + 10, top + w - 22, w - 20, 12);
+        x.fillStyle = dot; x.fillRect(left + 10, top + w - 22, (w - 20) * k.sure, 12);
+      });
+      x.beginPath(); x.arc((d.square % 8 + .5) * u, ((d.square >> 3) + .5) * u, u * .4, 0, 7); x.fillStyle = dot; x.fill(); x.lineWidth = u * .12; x.strokeStyle = ring; x.stroke();
+      $('.gu-k', cells[i]).textContent = pct(d.mean()); $('.gu-s', cells[i]).textContent = d.wins;
+    });
+    $('#gu-steps').textContent = kids[0].steps.toLocaleString('en-GB');
+  };
+  const fresh = () => { const world = waysWorld(Math.random); kids = KINDS.map(([, under]) => new Raised(1.5, .5, world, newSeed(), { cost: .01, winsUnder: under })); };
+  go.onclick = () => {
+    const me = ++run, t0 = performance.now(), ms = 16000;
+    fresh(); go.hidden = true; note.textContent = 'The bar on each tile is the child’s confidence in that skill. Watch what happens where it runs low.';
+    const to = (n) => kids.forEach((d) => { while (d.steps < n) d.step(); });
+    const done = () => {
+      go.textContent = 'Run it again'; go.hidden = false; $('#gu-after-run').hidden = false;
+      const lost = kids[0].skills.filter((k) => k.best < .5).length;
+      note.innerHTML = `Skills left behind with no small wins: <b>${lost}</b> of 16. Stepping in before took <b>${kids[2].wins}</b> small wins out of 20,000 steps.`;
+    };
+    if (calm) { to(ALL); draw(); done(); return; }
+    const frame = (now) => {
+      if (me !== run) return;
+      const t = Math.min(1, (now - t0) / ms); to(Math.round(ALL * t ** 1.3)); draw();
+      if (t < 1) requestAnimationFrame(frame); else done();
+    };
+    requestAnimationFrame(frame);
+  };
+  fresh(); draw(); new MutationObserver(draw).observe(document.documentElement, { attributes: true });
+}
+
 // ---- 7. recall: answer from memory, then again after longer and longer gaps
 {
   const CARDS = [
@@ -373,6 +417,7 @@ $('#network').innerHTML = bar('Presses at random', 100, 'blue')
     ['agree-fast', 'Why can a group learn more when its people are slow to agree?', 'Slow learners keep their odd ideas long enough for the group to learn from the good ones.'],
     ['progress', 'What should a curious mind chase, if not the familiar or the surprising?', 'Whatever it is getting better at. That avoids what is already known and what can never be known.'],
     ['ride', 'Two learners get the same lessons, but only one chooses them. Why does the other do worse?', 'Its mistakes are never tried, so they are never corrected.'],
+    ['giveup', 'A child fails, loses confidence and tries less. Why is that so hard to undo?', 'Trying less means succeeding less, and success is what brings confidence back. Small wins worked when they came before the child stopped trying.'],
     ['wait', 'You can’t tell if a child needs more time or another way. In our world, which mistake was safer, and when was the other one fine?', 'Waiting a bit too long. It only cost time. Changing too soon was fine only when the practice carried over to the next way.'],
     ['slow', 'A dot practises whatever it is getting better at. Which skills does it give up on too early?', 'The slow starters. At first they show no improvement, so they look the same as the impossible ones.'],
     ['static', 'One dot seeks surprise and one seeks what it has tried least. Which gets caught by TV static, and why?', 'The surprise seeker. Static never stops being surprising, but it does stop being untried.'],

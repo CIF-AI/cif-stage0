@@ -17,6 +17,7 @@ You need [Rust](https://rustup.rs). No data, GPU or accounts.
     cargo run --release --example noise                          # a quarter of the world is static that can't be learned
     cargo run --release --example practice                       # skills that take practice, and a change of mindset
     cargo run --release --example another_way                    # when to try another way to learn the same thing
+    cargo run --release --example giving_up                      # a child who tries less after failing
     cargo run --release --example parent -- corrected 50000 2000 # the numbers in the write-up, about 2 minutes
 
 ## Try your own experiment
@@ -29,7 +30,7 @@ You need [Rust](https://rustup.rs). No data, GPU or accounts.
 
 Some questions nobody here has answered:
 - Seeking what you are *getting better at* did no better than pressing at random in [our simple world](audit/results-progress.md). It also lost to random, and to trying the least tried, when [a quarter of the world was static](audit/results-noise.md). When [skills take practice](audit/results-practice.md), switching to surprise for a while on a plateau beat every other dot, but a plain timer did almost as well. A better sign of being stuck may be ["this is taking longer than it should"](audit/results-another-way.md), which needs experience.
-- Waiting too long only cost time in our world. What if a child gets discouraged and stops trying?
+- A [discouraged child](audit/results-giving-up.md) was saved by small wins given before it stopped trying, and mostly not by the same wins given after. What if the praise is empty and the win isn't real?
 - Does a child with only its weaker sense really end up more curious? We saw it once, by accident.
 - What if two dots can copy each other?
 - What if the parent is sometimes wrong?
