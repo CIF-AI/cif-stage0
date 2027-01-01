@@ -10,7 +10,7 @@ const WARMUP: usize = 100;
 const MARK: usize = 50;
 
 #[derive(Clone, Copy, PartialEq)]
-enum Seeks { Familiar, Random, New, Progress { window: usize, by_area: bool } }
+enum Seeks { Familiar, Random, New, Progress { window: usize, by_area: bool }, Falling }
 
 /// Buttons 0-3 move one square. Buttons 4-7, the new ability, jump two. Walls stop both.
 fn press(s: usize, b: usize) -> usize {
@@ -39,6 +39,12 @@ fn run(seeks: Seeks, seed: u64) -> Vec<[f64; 2]> {
                 (match seeks {
                     Seeks::Familiar => f,
                     Seeks::New => -f,
+                    // Added after the runs, see audit/results-noise.md: surprises going down, not just recent surprises.
+                    Seeks::Falling => {
+                        let q = &news[b * 4];
+                        let n = |skip: usize| q.iter().skip(skip).take(10).filter(|x| **x).count() as f64;
+                        if q.len() < 20 { 0.0 } else { ((n(0) - n(10)) / 10.0).max(0.0) }
+                    }
                     Seeks::Random => 0.0,
                     Seeks::Progress { by_area, .. } => {
                         let q = &news[b * 4 + area(s, by_area)];
@@ -62,6 +68,10 @@ fn run(seeks: Seeks, seed: u64) -> Vec<[f64; 2]> {
             q.push_back(learned);
             if q.len() > window { q.pop_front(); }
         }
+        if seeks == Seeks::Falling {
+            news[b * 4].push_back(learned);
+            if news[b * 4].len() > 20 { news[b * 4].pop_front(); }
+        }
         if step >= WARMUP { heat = (heat * 0.995).max(0.01); }
         s = to;
         if (step + 1) % MARK == 0 { out.push([known[0], known[1]]); }
@@ -79,7 +89,7 @@ fn main() {
     let worlds: u64 = std::env::args().nth(1).and_then(|x| x.parse().ok()).unwrap_or(1000);
     let p = |window, by_area| Seeks::Progress { window, by_area };
     let all = [("the familiar", Seeks::Familiar), ("nothing (random)", Seeks::Random), ("the new", Seeks::New), ("progress (main)", p(20, false)),
-        ("progress, window 10", p(10, false)), ("progress, window 50", p(50, false)), ("progress, by quarter of the board", p(20, true))];
+        ("progress, window 10", p(10, false)), ("progress, window 50", p(50, false)), ("progress, by quarter of the board", p(20, true)), ("surprises going down (added later)", Seeks::Falling)];
     println!("| Seeks | World known at 5,000 % | Gained in the 1,000 steps before the new ability | New ability known at 10,000 % | Old facts known at 10,000 % | Steps to know 90% |\n|---|---|---|---|---|---|");
     let pc = |x: f64| 100.0 * x / 256.0;
     let at = |step: usize| step / MARK - 1;
@@ -100,9 +110,9 @@ fn main() {
     }
     let diff = |a: usize, b: usize| { let (m, e) = stat(&mains[a].1.iter().zip(&mains[b].1).map(|(x, y)| x - y).collect::<Vec<_>>()); format!("{m:+.1} ±{e:.1}") };
     println!("\nProgress minus familiar at 5,000: {}. Progress minus random: {}.", diff(3, 0), diff(3, 1));
-    println!("\nAverage facts known out of 512 (old, then old plus new)\n\n| Step | Familiar | Random | New | Progress |\n|---|---|---|---|---|");
+    println!("\nAverage facts known out of 512 (old, then old plus new)\n\n| Step | Familiar | Random | New | Progress | Surprises going down |\n|---|---|---|---|---|---|");
     for step in [100, 250, 500, 1000, 1500, 2000, 3000, 4000, 5000, 5250, 5500, 6000, 7000, 8000, 10000] {
-        let c: Vec<String> = (0..4).map(|i| format!("{:.0}", stat(&mains[i].2.iter().map(|r| r[at(step)][0] + r[at(step)][1]).collect::<Vec<_>>()).0)).collect();
+        let c: Vec<String> = [0, 1, 2, 3, 7].into_iter().map(|i| format!("{:.0}", stat(&mains[i].2.iter().map(|r| r[at(step)][0] + r[at(step)][1]).collect::<Vec<_>>()).0)).collect();
         println!("| {step} | {} |", c.join(" | "));
     }
 }

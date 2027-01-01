@@ -133,6 +133,23 @@
     </div>
   </section>
 
+  <section aria-labelledby="h-tv">
+    <p class="tag">Static</p>
+    <h2 id="h-tv">A corner that can’t be learned</h2>
+    <p>One quarter of this world is like TV static: a new random picture every time, with nothing to find. Four dots go in. Which one learns the rest fastest, and which one gets caught? Say your guess first.</p>
+    <div class="toy">
+      <div class="tv"><div id="tv-random"><h3>Random</h3><canvas width="320" height="320" role="img" aria-label="Board for the dot that seeks: random"></canvas><dl><dt>Learned, of 192</dt><dd class="tv-k">0</dd><dt>Time in static</dt><dd class="tv-s">0%</dd></dl></div><div id="tv-new"><h3>Least tried</h3><canvas width="320" height="320" role="img" aria-label="Board for the dot that seeks: least tried"></canvas><dl><dt>Learned, of 192</dt><dd class="tv-k">0</dd><dt>Time in static</dt><dd class="tv-s">0%</dd></dl></div><div id="tv-surprise"><h3>Surprise</h3><canvas width="320" height="320" role="img" aria-label="Board for the dot that seeks: surprise"></canvas><dl><dt>Learned, of 192</dt><dd class="tv-k">0</dd><dt>Time in static</dt><dd class="tv-s">0%</dd></dl></div><div id="tv-progress"><h3>Getting better</h3><canvas width="320" height="320" role="img" aria-label="Board for the dot that seeks: getting better"></canvas><dl><dt>Learned, of 192</dt><dd class="tv-k">0</dd><dt>Time in static</dt><dd class="tv-s">0%</dd></dl></div></div>
+      <p class="note">Step <span id="tv-steps">0</span> of 5,000</p>
+      <div class="choices"><button id="tv-go">Let all four go</button></div>
+      <p id="tv-note" class="note" aria-live="polite">Darker blue means more is known there.</p>
+    </div>
+    <div id="tv-after" hidden>
+      <p>Our guess before running it was that seeking the new, and even pressing at random, would beat seeking what you are getting better at. In 1,000 worlds both did. We also thought random might come first, and that was wrong. Seeking the least tried came first, and random was third.</p>
+      <p><strong>“New” can mean two things.</strong> If it means “I haven’t tried this much”, static gets old like anything else. If it means “this surprised me”, static never gets old, and the dot spends about nine tenths of its life there.</p>
+      <p class="note">After 1,000 steps, the averages were 100% of the learnable world for the least tried, 97.5% for surprise, 94.0% for random and 92.6% for getting better. By the end every dot knew all of it except the surprise seeker, which stayed at 97.6%. Our way of measuring “getting better” is a simple one, and a finer one might do better.</p>
+    </div>
+  </section>
+
   <section aria-labelledby="h-names">
     <p class="tag">The names</p>
     <h2 id="h-names">What researchers call it</h2>
@@ -183,7 +200,7 @@
     </ol>
     <p>Nobody here has answered these yet:</p>
     <ul class="steps">
-      <li>Does seeking progress win when part of the world can’t be learned?</li>
+      <li>Is there a world where seeking what you are getting better at beats seeking what you have tried least?</li>
       <li>What if two dots can copy each other?</li>
       <li>What if the parent is sometimes wrong?</li>
     </ul>

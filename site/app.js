@@ -1,4 +1,4 @@
-import { Learner, average, Grower } from './sim.js';
+import { Learner, average, Grower, Wanderer, isStatic } from './sim.js';
 const $ = (s, e = document) => e.querySelector(s);
 const pct = (x) => `${Math.round(x * 100)}%`;
 history.scrollRestoration = 'manual'; // a return visit starts with the recall questions
@@ -215,6 +215,52 @@ $('#network').innerHTML = bar('Presses at random', 100, 'blue')
   fresh(); draw(); addEventListener('resize', draw);
 }
 
+// ---- 6c. static (audit/results-noise.md)
+{
+  const KINDS = ['random', 'new', 'surprise', 'progress'], ALL = 5000, go = $('#tv-go'), note = $('#tv-note');
+  const cells = KINDS.map((k) => $(`#tv-${k}`));
+  let dots, run = 0;
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const draw = () => {
+    const on = css('--two'), off = css('--dark'), dot = css('--one'), ring = css('--surface');
+    dots.forEach((d, i) => {
+      const c = $('canvas', cells[i]), x = c.getContext('2d'), u = c.width / 8;
+      x.clearRect(0, 0, c.width, c.width);
+      for (let s = 0; s < 64; s++) {
+        const left = (s % 8) * u, top = (s >> 3) * u;
+        if (isStatic(s)) {
+          for (let j = 0; j < 16; j++) { const g = 70 + Math.random() * 150; x.fillStyle = `rgb(${g},${g},${g})`; x.fillRect(left + (j % 4) * u / 4, top + (j >> 2) * u / 4, u / 4, u / 4); }
+          continue;
+        }
+        x.globalAlpha = 1; x.fillStyle = off; x.fillRect(left + 1, top + 1, u - 2, u - 2);
+        x.globalAlpha = [0, 1, 2, 3].filter((b) => d.tries[s * 4 + b]).length / 4; x.fillStyle = on; x.fillRect(left + 1, top + 1, u - 2, u - 2);
+        x.globalAlpha = 1;
+      }
+      x.beginPath(); x.arc((d.square % 8 + .5) * u, ((d.square >> 3) + .5) * u, u * .36, 0, 7); x.fillStyle = dot; x.fill(); x.lineWidth = u * .1; x.strokeStyle = ring; x.stroke();
+      $('.tv-k', cells[i]).textContent = d.known; $('.tv-s', cells[i]).textContent = d.steps ? pct(d.inside / d.steps) : '0%';
+    });
+    $('#tv-steps').textContent = dots[0].steps.toLocaleString('en-GB');
+  };
+  const fresh = () => { dots = KINDS.map((k) => new Wanderer(k, newSeed())); };
+  go.onclick = () => {
+    const me = ++run, t0 = performance.now(), ms = 14000;
+    fresh(); go.hidden = true; note.textContent = 'Darker blue means more is known there. Watch who goes back to the static.';
+    const to = (n) => dots.forEach((d) => { while (d.steps < n) d.step(); });
+    const done = () => {
+      go.textContent = 'Run it again'; go.hidden = false; $('#tv-after').hidden = false;
+      note.innerHTML = `The surprise seeker spent <b>${pct(dots[2].inside / ALL)}</b> of its time in the static. The dot seeking the least tried spent <b>${pct(dots[1].inside / ALL)}</b> there.`;
+    };
+    if (calm) { to(ALL); draw(); done(); return; }
+    const frame = (now) => {
+      if (me !== run) return;
+      const t = Math.min(1, (now - t0) / ms); to(Math.round(ALL * t ** 2.2)); draw();
+      if (t < 1) requestAnimationFrame(frame); else done();
+    };
+    requestAnimationFrame(frame);
+  };
+  fresh(); draw(); new MutationObserver(draw).observe(document.documentElement, { attributes: true });
+}
+
 // ---- 7. recall: answer from memory, then again after longer and longer gaps
 {
   const CARDS = [
@@ -231,6 +277,7 @@ $('#network').innerHTML = bar('Presses at random', 100, 'blue')
     ['agree-fast', 'Why can a group learn more when its people are slow to agree?', 'Slow learners keep their odd ideas long enough for the group to learn from the good ones.'],
     ['progress', 'What should a curious mind chase, if not the familiar or the surprising?', 'Whatever it is getting better at. That avoids what is already known and what can never be known.'],
     ['ride', 'Two learners get the same lessons, but only one chooses them. Why does the other do worse?', 'Its mistakes are never tried, so they are never corrected.'],
+    ['static', 'One dot seeks surprise and one seeks what it has tried least. Which gets caught by TV static, and why?', 'The surprise seeker. Static never stops being surprising, but it does stop being untried.'],
     ['flat', 'Two dots have both stopped learning. How could you tell which one has finished and which one is stuck?', 'Give them something new. The one that had finished starts learning again. The stuck one never tries it.'],
     ['you', 'Where in your own life might you be picking your own test?', 'Only you can answer this one. Name one place, and one thing you could try there this week.'],
   ];

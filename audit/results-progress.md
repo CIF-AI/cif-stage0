@@ -14,6 +14,10 @@ Rerun with `cargo run --release --example progress`.
 
 B1 to B3 are Barak's. C1 to C3 are Claude's.
 
+**Correction, same day:** the score called "progress" here is really how often a button had
+surprised the dot lately. A corrected score, surprises going down, gives the same verdicts on
+B1 to B3 and C1 to C3. See `results-noise.md`.
+
 ## What it says
 - Two flat lines can mean opposite things. One dot was flat because nothing was left to
   learn. The other was flat because it had stopped looking. Only a new ability told them
@@ -63,3 +67,8 @@ Average facts known out of 512 (old, then old plus new)
 | 7000 | 124 | 503 | 512 | 452 |
 | 8000 | 124 | 510 | 512 | 494 |
 | 10000 | 124 | 512 | 512 | 511 |
+
+## Added later: the corrected score
+| Seeks | World known at 5,000 % | Gained in the 1,000 steps before the new ability | New ability known at 10,000 % | Old facts known at 10,000 % | Steps to know 90% |
+|---|---|---|---|---|---|
+| surprises going down (added later) | 100.0 ±0.0 | 0.00 | 99.9 ±0.0 | 100.0 | 800 (median) |

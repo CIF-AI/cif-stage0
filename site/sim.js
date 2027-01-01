@@ -85,7 +85,7 @@ export class Grower {
     if (this.steps < 100) return Math.floor(this.random() * n);
     const want = Array.from({ length: n }, (_, b) => {
       const q = this.news[b];
-      return (this.seeks === 'familiar' ? Math.log(this.tries[this.square * 8 + b] + 1) : q.length ? q.filter(Boolean).length / q.length : 0) / this.heat;
+      return (this.seeks === 'familiar' ? Math.log(this.tries[this.square * 8 + b] + 1) : q.length < 20 ? 0 : Math.max(0, q.reduce((t, x, i) => t + (i < 10 ? +x : -x), 0) / 10)) / this.heat;
     });
     const top = Math.max(...want), e = want.map((w) => Math.exp(w - top));
     let r = this.random() * e.reduce((x, y) => x + y, 0);
@@ -100,6 +100,47 @@ export class Grower {
     if (this.steps >= 100) this.heat = Math.max(.01, this.heat * .995);
     this.square = move(this.size, this.square, b % 4); if (b > 3) this.square = move(this.size, this.square, b % 4);
     this.steps++;
+  }
+}
+
+// One quarter of the board shows static that can't be learned. See examples/noise.rs.
+export const isStatic = (s) => s >> 3 < 4 && s % 8 < 4;
+export class Wanderer {
+  constructor(seeks, seed) {
+    Object.assign(this, { seeks, random: rng(seed), square: 36, steps: 0, heat: 2, known: 0, inside: 0 });
+    this.tries = new Float64Array(256); this.memory = new Int32Array(256).fill(-1); this.surprised = new Uint8Array(256).fill(1);
+    this.recent = [[], [], [], []];
+  }
+  quarter(s) { return (s >> 5) * 2 + (s % 8 >> 2); }
+  interest(s, b) {
+    const k = s * 4 + b;
+    if (this.seeks === 'new') return -Math.log(this.tries[k] + 1);
+    if (this.seeks === 'surprise') return this.surprised[k];
+    if (this.seeks !== 'progress') return 0;
+    const q = this.recent[this.quarter(s)];
+    if (q.length < 20) return 0;
+    return Math.max(0, q.reduce((t, x, i) => t + (i < 10 ? x : -x), 0) / 10);
+  }
+  choose() {
+    if (this.steps < 100 || this.seeks === 'random') return Math.floor(this.random() * 4);
+    const s = this.square, want = [0, 1, 2, 3].map((b) => {
+      const to = move(8, s, b);
+      const ahead = this.tries[s * 4 + b] ? Math.max(...[0, 1, 2, 3].map((x) => this.interest(to, x))) : this.seeks === 'surprise' ? 1 : 0;
+      return (this.interest(s, b) + ahead) / this.heat;
+    });
+    const top = Math.max(...want), e = want.map((w) => Math.exp(w - top));
+    let r = this.random() * e.reduce((x, y) => x + y, 0);
+    for (let b = 0; b < 4; b++) { if (r < e[b]) return b; r -= e[b]; }
+    return 3;
+  }
+  step() {
+    const s = this.square, b = this.choose(), k = s * 4 + b, noisy = isStatic(s);
+    const shown = noisy ? Math.floor(this.random() * 1000) : k, surprise = this.memory[k] !== shown ? 1 : 0;
+    this.memory[k] = shown; this.surprised[k] = surprise; this.tries[k]++;
+    if (noisy) this.inside++; else this.known += surprise;
+    const q = this.recent[this.quarter(s)]; q.push(surprise); if (q.length > 20) q.shift();
+    if (this.steps >= 100) this.heat = Math.max(.01, this.heat * .995);
+    this.square = move(8, s, b); this.steps++;
   }
 }
 
