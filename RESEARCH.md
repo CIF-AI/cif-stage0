@@ -1,5 +1,7 @@
 # CIF Bootstrap Experiment: Stages 0–8
 
+> **Read [audit/AUDIT.md](audit/AUDIT.md) first (1 January 2027).** Several conclusions below did not hold up, including "five preconditions are sufficient" as evidenced here, the 91.7% accuracy and the drift goal counts.
+
 **Can a system with zero prior knowledge learn to anticipate its environment using only five preconditions? Does that ability survive noise? Can it learn temporal patterns? Can it compress raw experience into symbolic rules that generalise to unseen states? Can it discover that another entity exists and build a predictive model of its behaviour? Can it improve its own predictions by factoring out what it can't control? And can it USE its learned model to navigate toward a goal?**
 
 This is the first empirical test of the Convergent Information Framework (CIF) brain kernel. Not a product. A research experiment. The value is in what breaks, not what works.

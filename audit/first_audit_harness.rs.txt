@@ -1,0 +1,75 @@
+use cif_stage0::{agent::*,config::M0Config,grid::Grid,other::OtherPolicy,planner,world::*};
+use std::collections::{HashSet,VecDeque};
+#[derive(Default,Clone)]
+struct R{rep_a:f64,rep_r:f64,rep_t:f64,rep_s:f64,a:f64,b:f64,t:f64,r:f64,s:f64,a_self:f64,states:f64,exam:f64,exam_r:f64,unseen:f64,cover:f64,goals:f64,wait:f64,oddstuck:f64,best:f64}
+fn g(n:usize,p:(usize,usize))->Grid{let mut g=Grid::filled(n,n,0);g.set(p.0,p.1,1);g}
+fn mv(n:usize,p:(usize,usize),a:u8)->(usize,usize){match a{0=>(p.0.saturating_sub(1),p.1),1=>((p.0+1).min(n-1),p.1),2=>(p.0,p.1.saturating_sub(1)),_=>(p.0,(p.1+1).min(n-1))}}
+fn run(c:&M0Config,trace:bool)->R{
+ let mut w=if c.goal_enabled{MicroWorld::with_goal(c.world_size,c.noise,c.seed,c.drift_enabled,c.drift_period,c.other_policy,c.other_seed,c.patrol_period,c.goal_seed)}else{MicroWorld::with_other(c.world_size,c.noise,c.seed,c.drift_enabled,c.drift_period,c.other_policy,c.other_seed,c.patrol_period)};
+ let mut ag=Stage0Agent::new(c.clone());let mut h:VecDeque<(u8,Grid)>=VecDeque::new();
+ let mut o=R::default();let last=1000u64;let mut n=0.0;let mut seen=HashSet::new();let mut wait=0u64;let mut g0=0;let mut mw=0u64;
+ for e in 0..c.max_episodes{
+  let st=w.observe();let ctx:Vec<_>=h.iter().cloned().collect();
+  let act=if e>=c.warmup_episodes&&c.goal_enabled&&c.plan_enabled{planner::plan_bfs(&ag,&st,w.goal_pos().unwrap(),c.plan_depth).action}
+   else if e>=c.warmup_episodes&&c.goal_enabled&&c.greedy_enabled{planner::greedy_action(w.marker_pos(),w.goal_pos().unwrap(),c.world_size)}
+   else{ag.select_action(&st,&ctx)};
+  let (pr,pt,pa,pb,ps)=(ag.predict_rule(act,&st),ag.predict_temporal(act,&st,&ctx),ag.predict_path_a(act,&st),ag.predict_path_b(act),ag.predict_self(act,&st));
+  let p0=w.marker_pos();let gp=w.goal_pos();
+  w.apply(act);let ac=w.observe();
+  if trace&&e>=c.max_episodes-4{let f:Vec<_>=(0..4u8).map(|a|(ag.rule_set.predict(a,&st).and_then(|x|x.find_marker()),ag.predict_for_planning(a,&st).and_then(|x|x.find_marker()))).collect();
+   println!("  step {e}: at {:?} goal {:?} pressed {} -> {:?}; per action (rule says, planner uses) {:?}",p0,gp,["UP","DOWN","LEFT","RIGHT"][act as usize],w.marker_pos(),f);}
+  let hit=|p:&Option<Grid>|p.as_ref()==Some(&ac);
+  let (hr,ht,ha,hb)=(hit(&pr),hit(&pt),hit(&pa),hit(&pb));let hs=Stage0Agent::self_hit(&ps,&ac);let hx=Stage0Agent::self_hit(&pa,&ac);
+  let (bp,bn)=if c.self_model_enabled{ag.best_prediction(act,&st,&ctx)}else{(pa.clone(),"A")};
+  let hbest=if bn=="S"{Stage0Agent::self_hit(&bp,&ac)}else{hit(&bp)};
+  if let Some(oa)=w.other_last_action(){ag.record_other(&st,oa,false,false,act);}
+  if e>=c.max_episodes.saturating_sub(last){n+=1.0;let f=|b:bool|b as u8 as f64;o.a+=f(ha);o.b+=f(hb);o.r+=f(hr);o.t+=f(ht);o.s+=f(hs);o.a_self+=f(hx);o.best+=f(hbest);seen.insert(w.marker_pos());}
+  if w.goals_reached()==g0{wait+=1}else{wait=0;g0=w.goals_reached()} mw=mw.max(wait);
+  let sh=st.clone();ag.record(act,st,ac,hr,ht,ha,hb,&ctx,hs,hbest);
+  if c.rules_enabled&&e>0&&e%c.rule_interval==0{ag.extract_rules();}
+  h.push_back((act,sh));if h.len()>c.context_len{h.pop_front();}
+ }
+ for x in [&mut o.a,&mut o.b,&mut o.r,&mut o.t,&mut o.s,&mut o.a_self,&mut o.best]{*x/=n;}
+ o.rep_a=ag.path_a_accuracy();o.rep_r=ag.path_r_accuracy();o.rep_t=ag.path_t_accuracy();o.rep_s=ag.path_s_accuracy();o.states=seen.len() as f64;o.goals=w.goals_reached() as f64;o.wait=mw as f64;
+ let (mut k,mut kr,mut us,mut uh,mut tot)=(0.,0.,0.,0.,0.);let z=c.world_size;
+ if !c.goal_enabled&&c.other_policy==OtherPolicy::None{for r in 0..z{for q in 0..z{for a in 0..4u8{let s=g(z,(r,q));let t=g(z,mv(z,(r,q),a));tot+=1.;let ok=ag.predict_path_a(a,&s).as_ref()==Some(&t);if ok{k+=1.}
+  if c.rules_enabled&&ag.predict_rule(a,&s).as_ref()==Some(&t){kr+=1.}
+  if ag.memory.familiarity(a,&s)==0{us+=1.;if ok{uh+=1.}}}}}
+  o.exam=k/tot;o.exam_r=kr/tot;o.cover=1.-us/tot;o.unseen=if us>0.{uh/us}else{f64::NAN};}
+ if let Some(gp)=w.goal_pos(){let m=w.marker_pos();o.oddstuck=((gp.0+gp.1+m.0+m.1)%2) as f64;}
+ o}
+fn avg(name:&str,c:M0Config,seeds:u64,show:&str){
+ let hs:Vec<_>=(0..4u64).map(|t|{let c=c.clone();std::thread::spawn(move||(0..seeds).filter(|s|s%4==t).map(|s|{let mut c=c.clone();c.seed=1000+s;c.goal_seed=2000+s;c.other_seed=3000+s;run(&c,false)}).collect::<Vec<_>>())}).collect();
+ let v:Vec<R>=hs.into_iter().flat_map(|h|h.join().unwrap()).collect();
+ print!("{name:<34}");
+ for k in show.split(','){let f=|r:&R|match k{"rep_a"=>r.rep_a,"rep_r"=>r.rep_r,"rep_t"=>r.rep_t,"rep_s"=>r.rep_s,"a"=>r.a,"b"=>r.b,"t"=>r.t,"r"=>r.r,"s"=>r.s,"a_self"=>r.a_self,"states"=>r.states,"exam"=>r.exam,"exam_r"=>r.exam_r,"unseen"=>r.unseen,"cover"=>r.cover,"goals"=>r.goals,"wait"=>r.wait,"best"=>r.best,_=>0.};
+  let mut x:Vec<f64>=v.iter().map(f).filter(|x|!x.is_nan()).collect();x.sort_by(|a,b|a.partial_cmp(b).unwrap());let m=x.iter().sum::<f64>()/x.len().max(1) as f64;
+  print!(" {k}={m:.3}[{:.3}-{:.3}]",x.first().unwrap_or(&f64::NAN),x.last().unwrap_or(&f64::NAN));}
+ println!();}
+fn main(){let m=std::env::args().nth(1).unwrap();let d=M0Config::default;
+ match m.as_str(){
+ "s0"=>{let k="rep_a,a,b,states,cover,exam,unseen";
+  avg("default (30 seeds)",d(),30,k);avg("pure random actions",M0Config{warmup_episodes:5000,..d()},30,k);
+  avg("curiosity=1",M0Config{curiosity_weight:1.0,..d()},30,k);
+  avg("default, 400 steps",M0Config{max_episodes:400,..d()},30,"cover,exam,unseen");avg("random, 400 steps",M0Config{max_episodes:400,warmup_episodes:400,..d()},30,"cover,exam,unseen");
+  for (s,n) in [("noise",0.0),("noise",0.1),("noise",0.2),("noise",0.5)]{avg(&format!("{s} {n} default"),M0Config{noise:n,..d()},30,"rep_a,a,b,states,exam");avg(&format!("{s} {n} random actions"),M0Config{noise:n,warmup_episodes:5000,..d()},30,"a,b,exam");}
+  let c=M0Config{rules_enabled:true,..d()};avg("rules 5x5",c.clone(),30,"rep_a,rep_r,exam,exam_r");avg("rules 10x10",M0Config{world_size:10,..c.clone()},20,"rep_a,rep_r,exam,exam_r");avg("rules 10x10 adaptive",M0Config{world_size:10,adaptive_temperature:true,..c},20,"rep_a,rep_r,exam,exam_r");}
+ "s2"=>{for (n,p,z) in [("drift10",10,0.),("drift5",5,0.),("drift20",20,0.),("drift10+noise",10,0.2)]{let c=M0Config{drift_enabled:true,drift_period:p,noise:z,context_len:2,..d()};
+   avg(&format!("{n} default"),c.clone(),12,"rep_t,rep_a,t,a,states");avg(&format!("{n} random actions"),M0Config{warmup_episodes:5000,..c},12,"t,a,b");}
+   avg("no drift, context 3, random",M0Config{context_len:3,warmup_episodes:5000,..d()},12,"t,a,b");}
+ "s5"=>{for (n,p) in [("random",OtherPolicy::Random),("patrol",OtherPolicy::Patrol),("chase",OtherPolicy::Chase)]{avg(&format!("other {n}"),M0Config{other_policy:p,self_model_enabled:true,..d()},8,"a,a_self,s,best,rep_s");}}
+ "s6"=>{let c=M0Config{goal_enabled:true,rules_enabled:true,..d()};let pl=M0Config{plan_enabled:true,..c.clone()};let gr=M0Config{greedy_enabled:true,..c.clone()};
+  for pass in [false,true]{PASS.store(pass,std::sync::atomic::Ordering::Relaxed);println!("-- goal counted when passed through before drift: {pass}");
+   for (n,x) in [("random walk",M0Config{warmup_episodes:5000,..c.clone()}),("greedy",gr.clone()),("plan+rules",pl.clone())]{for (dn,z) in [(false,0.),(true,0.),(true,0.2)]{if !dn&&pass{continue}
+     avg(&format!("{n} drift={dn} noise={z}"),M0Config{drift_enabled:dn,noise:z,..x.clone()},12,"goals,wait");}}}
+  PASS.store(false,std::sync::atomic::Ordering::Relaxed);
+  avg("plan 10x10 depth3",M0Config{world_size:10,..pl.clone()},8,"goals,wait");
+  for (n,x) in [("plan+rules 10x10",M0Config{world_size:10,max_episodes:10000,..pl.clone()}),("plan no rules 5x5",M0Config{rules_enabled:false,..pl.clone()}),("plan+rules drift",M0Config{drift_enabled:true,..pl.clone()}),("greedy drift",M0Config{drift_enabled:true,..gr})]{println!("{n}");run(&x,true);}}
+ "p1"=>{PASS.store(true,std::sync::atomic::Ordering::Relaxed);let c=M0Config{goal_enabled:true,rules_enabled:true,drift_enabled:true,..d()};
+  for z in [0.,0.2]{avg(&format!("PASS greedy drift noise={z}"),M0Config{greedy_enabled:true,noise:z,..c.clone()},8,"goals,wait");avg(&format!("PASS plan drift noise={z}"),M0Config{plan_enabled:true,noise:z,..c.clone()},8,"goals,wait");}}
+ "p2"=>{let c=M0Config{goal_enabled:true,rules_enabled:true,plan_enabled:true,..d()};avg("plan 10x10 depth3",M0Config{world_size:10,..c.clone()},8,"goals,wait");avg("plan 10x10 depth1",M0Config{world_size:10,plan_depth:1,..c.clone()},8,"goals,wait");}
+ "p3"=>{let c=M0Config{goal_enabled:true,rules_enabled:true,..d()};
+  for (n,x) in [("plan+rules 10x10 seed42",M0Config{world_size:10,plan_enabled:true,..c.clone()}),("plan no rules 5x5",M0Config{rules_enabled:false,plan_enabled:true,..c.clone()}),("plan+rules drift",M0Config{drift_enabled:true,plan_enabled:true,..c.clone()}),("greedy drift",M0Config{drift_enabled:true,greedy_enabled:true,..c.clone()})]{println!("{n}");let r=run(&x,true);println!("  goals {} longest wait {}",r.goals,r.wait);}}
+ "p4"=>{for n in [300u64,600,1000]{avg(&format!("random other, whole first {n}"),M0Config{other_policy:OtherPolicy::Random,self_model_enabled:true,max_episodes:n,..d()},12,"a,a_self,s");}}
+ "q"=>{let c=M0Config{other_policy:OtherPolicy::Random,self_model_enabled:true,..d()};avg("random other, seeking",c.clone(),8,"states,a_self,s");avg("random other, random presses",M0Config{warmup_episodes:5000,..c},8,"states,a_self,s");}
+ _=>{}}}
