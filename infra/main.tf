@@ -2,6 +2,9 @@
 # with the link. No server code of ours, no database, no analytics, nothing collected.
 
 terraform {
+  # State lives outside the checkout: init with
+  # -backend-config="path=$HOME/.local/state/cif-learning/terraform.tfstate"
+  backend "local" {}
   required_version = ">= 1.11.0"
   required_providers {
     cloudflare = { source = "cloudflare/cloudflare", version = "5.30.0" }
