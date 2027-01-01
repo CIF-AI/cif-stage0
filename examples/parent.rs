@@ -1,5 +1,5 @@
 //! A growing dot with a parent. Design and predictions: audit/PREDICTIONS-PARENT.md
-//! Usage: cargo run --release --example parent -- tune|main
+//! Usage: cargo run --release --example parent -- tune|main|followup|corrected
 //! `tune` only ever runs children WITHOUT a parent.
 use rand::{rngs::StdRng, Rng, SeedableRng};
 
@@ -27,6 +27,13 @@ struct Setup {
     /// Old memories weaken by this factor each time the same button is tried again (1 = never).
     fade: f64,
     cooling: f64,
+    /// Follow-up only: wipe its sense of what is familiar when the parent leaves.
+    fresh_start: bool,
+    /// Follow-up only: also wipe what it remembers by sight when the parent leaves.
+    drop_old_sights: bool,
+    /// Correction found after the main run: in the original worlds the buttons of age 3 can
+    /// match age 1 (one world in three). When true, all three ages differ.
+    all_ages_differ: bool,
 }
 
 /// What each button does on each square: direction 0-3, before walls.
@@ -100,13 +107,19 @@ fn run(c: Setup, seed: u64) -> [f64; COLS] {
     let mut wr = StdRng::seed_from_u64(seed ^ 0x5eed_0000); // same worlds for every setup
     let mut rng = StdRng::seed_from_u64(seed);
     let mut w = World::new(None, &mut wr);
+    let mut turns = vec![w.turn];
     let mut k = Child { touch: Memory::new(16), sight: Memory::new(N * N), trust: [0.0; 2], tries: vec![0.0; N * N * 4], taste: 1.0, usual: 0.0, heat: 2.0 };
     let mut tally = vec![0u32; N * N * 4]; // the parent's own count, for this age
     let mut trail = std::collections::VecDeque::new();
     let mut s = (N / 2) * N + N / 2;
     let mut out = [0.0; COLS];
     for step in 0..STEPS {
-        if step > 0 && step % AGE == 0 { w = World::new(Some(w.turn), &mut wr); tally.fill(0); }
+        if step > 0 && step % AGE == 0 {
+            w = World::new(Some(w.turn), &mut wr); tally.fill(0);
+            while c.all_ages_differ && turns.contains(&w.turn) { w.turn = (w.turn + 1) % 4; }
+            turns.push(w.turn);
+            if c.fresh_start && step == 2 * AGE { k.tries.fill(0.0); }
+            if c.drop_old_sights && step == 2 * AGE { k.sight = Memory::new(N * N); } }
         let clear = if c.clear_at_birth { 1.0 } else { (0.2 + 0.8 * step as f64 / AGE as f64).min(1.0) };
         let seen = if rng.gen::<f64>() < clear { s } else { rng.gen_range(0..N * N) };
         let felt = touch(s);
@@ -176,9 +189,25 @@ const HEAD: &str = "| Run | Step 500 | End age 1 | End age 2 | End age 3 (alone)
 const HABIT: f64 = 0.03;
 
 fn main() {
-    let base = Setup { parent: Parent::None, senses: Senses::BestFirst, clear_at_birth: false, habit: HABIT, habit_from_led: false, fade: 0.9, cooling: LONG_CHILDHOOD };
+    let base = Setup { parent: Parent::None, senses: Senses::BestFirst, clear_at_birth: false, habit: HABIT, habit_from_led: false, fade: 0.9, cooling: LONG_CHILDHOOD, fresh_start: false, drop_old_sights: false, all_ages_differ: false };
     println!("{HEAD}");
-    if std::env::args().nth(1).as_deref() != Some("main") {
+    if std::env::args().nth(1).as_deref() == Some("followup") {
+        // Not predicted: run after seeing the main results, to find out why parents did harm.
+        for (hn, habit) in [("habit 0.03", HABIT), ("taste fixed for life", 0.0)] {
+            for (pn, parent) in [("no parent", Parent::None), ("fading", Parent::Fading(0.5)), ("steady", Parent::Steady(0.5)), ("watchful", Parent::Watchful(0.5))] {
+                row(&format!("{hn}, {pn}, familiarity wiped when the parent leaves"), &runs(Setup { parent, habit, fresh_start: true, ..base }, 20000, 200));
+                row(&format!("{hn}, {pn}, old sights wiped when the parent leaves"), &runs(Setup { parent, habit, drop_old_sights: true, ..base }, 20000, 200));
+            }
+        }
+        for (pn, parent) in [("no parent", Parent::None), ("steady", Parent::Steady(0.5))] {
+            row(&format!("sight only, {pn}"), &runs(Setup { parent, senses: Senses::SightOnly, ..base }, 20000, 200));
+            row(&format!("sight only, taste fixed for life, {pn}"), &runs(Setup { parent, habit: 0.0, senses: Senses::SightOnly, ..base }, 20000, 200));
+        }
+        return;
+    }
+    let corrected = std::env::args().nth(1).as_deref() == Some("corrected");
+    let base = Setup { all_ages_differ: corrected, ..base };
+    if !corrected && std::env::args().nth(1).as_deref() != Some("main") {
         for (cn, cooling) in [("long childhood", LONG_CHILDHOOD), ("Stage 0 cooling", STAGE0_COOLING)] {
             for habit in [0.0, 0.003, 0.01, 0.03, 0.1, 0.3] {
                 row(&format!("no parent, {cn}, habit {habit}"), &runs(Setup { habit, cooling, ..base }, 100, 40));
@@ -234,7 +263,7 @@ mod tests {
     }
     #[test]
     fn parent_is_gone_in_age_three_and_help_totals_match() {
-        let b = Setup { parent: Parent::Fading(0.5), senses: Senses::BestFirst, clear_at_birth: false, habit: 0.01, habit_from_led: false, fade: 0.9, cooling: LONG_CHILDHOOD };
+        let b = Setup { parent: Parent::Fading(0.5), senses: Senses::BestFirst, clear_at_birth: false, habit: 0.01, habit_from_led: false, fade: 0.9, cooling: LONG_CHILDHOOD, fresh_start: false, drop_old_sights: false, all_ages_differ: false };
         let led = |p| run(Setup { parent: p, ..b }, 3)[6];
         assert!((led(Parent::Fading(0.5)) - 25.0).abs() < 3.0);
         assert!((led(Parent::Steady(0.25)) - 25.0).abs() < 3.0);
