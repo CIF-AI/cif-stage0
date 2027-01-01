@@ -2,7 +2,8 @@
 name = "cif-stage0"
 version = "0.1.0"
 edition = "2021"
-description = "CIF Brain Stage 0 — bootstrap experiment"
+license = "MIT"
+description = "A tiny learner that was right every time and knew three quarters of its world"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
