@@ -404,25 +404,25 @@ $('#network').innerHTML = bar('Presses at random', 100, 'blue')
 // ---- 7. recall: answer from memory, then again after longer and longer gaps
 {
   const CARDS = [
-    ['two', 'The dot was right every time. How could it still know so little?', 'Its score only covered what it chose to do. It kept choosing what it already knew.'],
-    ['trap', 'Two things had to be true together for the dot to get stuck. What were they?', 'It preferred the familiar, and it settled into its habits. With either one missing, it learned everything.'],
-    ['noise', 'Did random accidents rescue the dot? Why, or why not?', 'No. They moved it to other squares, but it still avoided the buttons it hadn’t tried.'],
-    ['five', 'The dot began with five abilities. What happened when we took away its love of the familiar?', 'It learned more: 100% of its world, up from 77%. So the claim that all five were needed was false.'],
-    ['net', 'What did we get wrong about the neural network?', 'The size of the effect. We predicted a cost of at least 10 points and measured 8.8.'],
-    ['stove', 'What is the hot stove effect?', 'You stop learning about whatever you avoid, so a wrong belief about it never gets corrected.'],
-    ['agree', 'Two methods agree perfectly. What should you still ask?', 'How much of the world did either of them check? Both may have looked only in the same familiar place.'],
-    ['forget', 'When did loving the familiar cost the network almost everything?', 'When it never revisited old memories. It ended up knowing 17%, and was still right about its recent guesses.'],
-    ['parent', 'Why did the child of a parent on a timetable do badly once it was alone?', 'The parent made the discoveries. The child’s own presses rarely taught it anything, so it never came to like the new.'],
-    ['last', 'We froze the child’s tastes. Which parent was best after it left?', 'None. Every child ended near 20%. Only curiosity had outlasted the parent.'],
-    ['agree-fast', 'Why can a group learn more when its people are slow to agree?', 'Slow learners keep their odd ideas long enough for the group to learn from the good ones.'],
-    ['progress', 'What should a curious mind chase, if not the familiar or the surprising?', 'Whatever it is getting better at. That avoids what is already known and what can never be known.'],
-    ['ride', 'Two learners get the same lessons, but only one chooses them. Why does the other do worse?', 'Its mistakes are never tried, so they are never corrected.'],
-    ['giveup', 'A child fails, loses confidence and tries less. Why is that so hard to undo?', 'Trying less means succeeding less, and success is what brings confidence back. Small wins worked when they came before the child stopped trying.'],
-    ['wait', 'You can’t tell if a child needs more time or another way. In our world, which mistake was safer, and when was the other one fine?', 'Waiting a bit too long. It only cost time. Changing too soon was fine only when the practice carried over to the next way.'],
-    ['slow', 'A dot practises whatever it is getting better at. Which skills does it give up on too early?', 'The slow starters. At first they show no improvement, so they look the same as the impossible ones.'],
-    ['static', 'One dot seeks surprise and one seeks what it has tried least. Which gets caught by TV static, and why?', 'The surprise seeker. Static never stops being surprising, but it does stop being untried.'],
-    ['flat', 'Two dots have both stopped learning. How could you tell which one has finished and which one is stuck?', 'Give them something new. The one that had finished starts learning again. The stuck one never tries it.'],
-    ['you', 'Where in your own life might you be picking your own test?', 'Only you can answer this one. Name one place, and one thing you could try there this week.'],
+    ['two', '#h-race', 'The dot was right every time. How could it still know so little?', 'Its score only covered what it chose to do. It kept choosing what it already knew.'],
+    ['trap', '#h-lab', 'Two things had to be true together for the dot to get stuck. What were they?', 'It preferred the familiar, and it settled into its habits. With either one missing, it learned everything.'],
+    ['noise', '#h-lab', 'Did random accidents rescue the dot? Why, or why not?', 'No. They moved it to other squares, but it still avoided the buttons it hadn’t tried.'],
+    ['five', '#h-abilities', 'The dot began with five abilities. What happened when we took away its love of the familiar?', 'It learned more: 100% of its world, up from 77%. So the claim that all five were needed was false.'],
+    ['net', '#h-net', 'What did we get wrong about the neural network?', 'The size of the effect. We predicted a cost of at least 10 points and measured 8.8.'],
+    ['stove', '#h-names', 'What is the hot stove effect?', 'You stop learning about whatever you avoid, so a wrong belief about it never gets corrected.'],
+    ['agree', '#h-names', 'Two methods agree perfectly. What should you still ask?', 'How much of the world did either of them check? Both may have looked only in the same familiar place.'],
+    ['forget', '#h-net', 'When did loving the familiar cost the network almost everything?', 'When it never revisited old memories. It ended up knowing 17%, and was still right about its recent guesses.'],
+    ['parent', '#h-parent', 'Why did the child of a parent on a timetable do badly once it was alone?', 'The parent made the discoveries. The child’s own presses rarely taught it anything, so it never came to like the new.'],
+    ['last', '#h-parent', 'We froze the child’s tastes. Which parent was best after it left?', 'None. Every child ended near 20%. Only curiosity had outlasted the parent.'],
+    ['agree-fast', 'papers#march', 'Why can a group learn more when its people are slow to agree?', 'Slow learners keep their odd ideas long enough for the group to learn from the good ones.'],
+    ['progress', 'papers#progress', 'Some researchers say a curious mind should chase neither the familiar nor the surprising. What, then? And did it work for our dot?', 'Whatever it is getting better at. It kept our dot out of the static, but it also gave up on slow starters.'],
+    ['ride', 'papers#ride', 'Two learners get the same lessons, but only one chooses them. Why does the other do worse?', 'Its mistakes are never tried, so they are never corrected.'],
+    ['giveup', '#h-gu', 'A child fails, loses confidence and tries less. Why is that so hard to undo?', 'Trying less means succeeding less, and success is what brings confidence back. Small wins worked when they came before the child stopped trying.'],
+    ['wait', '#h-aw', 'You can’t tell if a child needs more time or another way. In our world, which mistake was safer, and when was the other one fine?', 'Waiting a bit too long. It only cost time. Changing too soon was fine only when the practice carried over to the next way.'],
+    ['slow', '#h-pr', 'A dot practises whatever it is getting better at. Which skills does it give up on too early?', 'The slow starters. At first they show no improvement, so they look the same as the impossible ones.'],
+    ['static', '#h-tv', 'One dot seeks surprise and one seeks what it has tried least. Which gets caught by TV static, and why?', 'The surprise seeker. Static never stops being surprising, but it does stop being untried.'],
+    ['flat', '#h-new', 'Two dots have both stopped learning. How could you tell which one has finished and which one is stuck?', 'Give them something new. The one that had finished starts learning again. The stuck one never tries it.'],
+    ['you', '#h-race', 'Where in your own life might you be picking your own test?', 'Only you can answer this one. Name one place, and one thing you could try there this week.'],
   ];
   const GAPS = [1, 3, 7, 21, 60], DAY = 864e5, KEY = 'dot-recall';
   let memory = {};
@@ -432,20 +432,27 @@ $('#network').innerHTML = bar('Presses at random', 100, 'blue')
   const shuffled = CARDS.map((c) => [Math.random(), c]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
   const due = shuffled.filter(([id]) => memory[id] && memory[id].due <= now), fresh = shuffled.filter(([id]) => !memory[id]);
   let deck = [...due, ...fresh].slice(0, 4);
-  const spot = $(back && deck.length ? '#recall-top' : '#recall-bottom');
-  spot.innerHTML = `<section class="recall" aria-labelledby="h-recall"><h2 id="h-recall">${back && deck.length ? 'Welcome back. What do you still remember?' : 'Now say it back'}</h2><p id="recall-intro"></p><div id="card"></div></section>`;
+  $('#recall-top').innerHTML = '<section class="recall" aria-labelledby="h-recall"><h2 id="h-recall"></h2><p id="recall-intro"></p><div id="card"></div></section>';
+  $('#h-recall').textContent = !back ? 'What do you already know?' : deck.length ? 'Welcome back. What do you still remember?' : 'Nothing to recall today';
   const nextDue = () => { const d = Math.max(1, Math.ceil((Math.min(...Object.values(memory).map((m) => m.due)) - Date.now()) / DAY)); return d === 1 ? 'tomorrow' : `in ${d} days`; };
-  $('#recall-intro').innerHTML = back && deck.length
-    ? 'Answer before you scroll down. What you can’t recall is what to replay below.'
+  $('#recall-intro').innerHTML = !deck.length ? 'You’re up to date. Wander wherever you like.'
     : 'Answer out loud or in your head before you look. Pulling an idea from memory helps it last longer than rereading does (<a href="https://journals.sagepub.com/doi/10.1111/j.1467-9280.2006.01693.x">Roediger and Karpicke, 2006</a>).';
-  const card = $('#card'); let i = 0, missed = 0;
+  // The map: one circle per question, filled when it was last remembered.
+  const chapterOf = (to) => (to[0] === '#' ? $(to).closest('.chapter').id : 'notes');
+  const knows = (m) => m && (m.ok ?? m.level > 0);
+  const map = () => document.querySelectorAll('.mem').forEach((el) => {
+    const mine = CARDS.filter(([, to]) => chapterOf(to) === el.dataset.ch), got = mine.filter(([id]) => knows(memory[id])).length;
+    el.innerHTML = `<span aria-hidden="true">${mine.map(([id]) => `<i class="${knows(memory[id]) ? 'on' : memory[id] ? 'miss' : ''}"></i>`).join('')}</span><small>${got} of ${mine.length} remembered</small>`;
+  });
+  map();
+  const card = $('#card'); let i = 0, missed = [];
   const show = (focus) => {
     if (i >= deck.length) {
-      card.innerHTML = Object.keys(memory).length ? `<p class="q" tabindex="-1">${missed ? `${missed} to work on. Replay the parts of the page they came from.` : 'That’s all of them for now.'}</p><p>The next question is ready ${nextDue()}. Each time you remember one, the gap before it returns gets longer.</p>` : '';
+      card.innerHTML = Object.keys(memory).length ? `<p class="q" tabindex="-1">${missed.length ? `${missed.length} to work on. Go and replay ${missed.length === 1 ? 'it' : 'them'}:` : 'That’s all of them for now.'}</p>${missed.length ? `<ul class="replay">${missed.map(([, to, q]) => `<li><a href="${to}">${q}</a></li>`).join('')}</ul>` : ''}<p>The next question is ready ${nextDue()}. Each time you remember one, the gap before it returns gets longer.</p>` : '';
       if (focus) $('.q', card)?.focus();
       return;
     }
-    const [id, q, a] = deck[i];
+    const [id, , q, a] = deck[i];
     card.innerHTML = `<p class="note">${i + 1} of ${deck.length}</p><p class="q" tabindex="-1">${q}</p><button id="reveal">Show the answer</button>`;
     if (focus) $('.q', card).focus();
     $('#reveal').onclick = () => {
@@ -454,11 +461,36 @@ $('#network').innerHTML = bar('Presses at random', 100, 'blue')
       $('.choices', card).onclick = (e) => {
         const b = e.target.closest('button'); if (!b) return;
         const ok = !!b.dataset.ok, level = ok ? Math.min((memory[id]?.level ?? -1) + 1, GAPS.length - 1) : 0;
-        memory[id] = { level, due: Date.now() + GAPS[level] * DAY - DAY / 4 };
-        if (!ok) missed++;
-        save(); i++; show(true);
+        memory[id] = { level, due: Date.now() + GAPS[level] * DAY - DAY / 4, ok };
+        if (!ok) missed.push(deck[i]);
+        save(); map(); i++; show(true);
       };
     };
   };
   show(false);
+}
+
+// ---- 8. finding your way: the home page, one chapter at a time, and where you were last
+{
+  const home = $('#home'), chapters = [...document.querySelectorAll('.chapter')], KEY = 'dot-place';
+  const title = (c) => $('h1', c).textContent;
+  let last = null;
+  try { last = localStorage.getItem(KEY); } catch { /* storage is off: no reminder */ }
+  const place = chapters.find((c) => c.id === last);
+  if (place) { const p = $('#carry-on'); p.hidden = false; p.innerHTML = `Carry on where you left off: <a href="#${place.id}">${title(place)}</a>`; }
+  const go = (moved) => {
+    const at = document.getElementById(location.hash.slice(1)), chapter = at?.closest('.chapter');
+    home.hidden = !!chapter;
+    chapters.forEach((c) => { c.hidden = c !== chapter; });
+    document.title = chapter ? `${title(chapter)} · How learning works` : 'How learning works';
+    if (chapter) {
+      try { localStorage.setItem(KEY, chapter.id); } catch { /* as above */ }
+      dispatchEvent(new Event('resize')); // charts measure themselves once they can be seen
+    }
+    const inside = chapter && at !== chapter, target = inside ? at.closest('section') : null;
+    if (target) target.scrollIntoView(); else scrollTo(0, 0);
+    if (moved) { const h = inside ? at : $('h1', chapter || home); h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  };
+  addEventListener('hashchange', () => go(true));
+  go(false);
 }
