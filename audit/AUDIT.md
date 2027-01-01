@@ -43,6 +43,27 @@ the least it must start with? The claim: five built-in abilities are sufficient.
 
 "These five are needed" is FALSIFIED: the fifth can be removed and learning improves.
 
+## Harder test: a neural network instead of a memory table
+Predictions: PREDICTIONS-NEURAL.md (committed at c0a3d30, before the runs).
+Results: results-neural.md. 40 seeds each.
+
+| ID | Result | Prediction |
+|---|---|---|
+| N1 (main) | Seeking 91.2, random 100. Gap 8.8, and 10 was required | **FAILED** |
+| N2 | Recent score beats exam by 8.8, and 15 was required | **FAILED** |
+| N3 | Seeking without cooling: 100 | Held |
+| N4 | Gap with the generalising network: 1.4 | Held |
+| N5 | No practice of old memories: seeking ends at 17.0 after a best of 29.9; random ends at 100 | Held |
+| N6 | One random row: seeking the unsure still scores 99.9 | **FAILED** (it spent 58% of its time there against 20%, but learned the rest anyway) |
+| N7 | Seeking the unsure, no random row: 100 | Held |
+
+By the rule written in advance, the discovery at its original size belongs to the
+memory table. What survives is narrower: seeking the familiar and settling still costs
+a network some knowledge (gap 8.8, 95% interval 7.2 to 10.4), little when it can
+generalise, and nearly everything when it cannot revisit old experience: it then
+scores 99.6 on recent guesses and 17.0 on the exam. That last result was predicted in
+direction, not in size, and deserves its own test.
+
 ## Limits
 - Every prediction held. They were written after the first audit, so this is a mild
   test, not a severe one.
