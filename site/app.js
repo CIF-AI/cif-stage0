@@ -5,6 +5,17 @@ history.scrollRestoration = 'manual'; // a return visit starts with the recall q
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
+// ---- light and dark
+{
+  const b = $('#theme'), root = document.documentElement;
+  const label = () => { b.textContent = root.dataset.theme === 'dark' ? 'Light' : 'Dark'; b.setAttribute('aria-label', `Switch to ${b.textContent.toLowerCase()} colours`); };
+  b.onclick = () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; label();
+    try { localStorage.setItem('dot-theme', root.dataset.theme); } catch { /* storage is off: the choice lasts for this visit */ }
+  };
+  label();
+}
+
 // ---- boards: every square is four wedges, one per button
 function board(el, size, colour) {
   const u = 60, g = 2, NS = 'http://www.w3.org/2000/svg';
@@ -69,7 +80,7 @@ function board(el, size, colour) {
     $('#race-chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="After ${end[0]} steps: prefers the familiar ${pct(end[1])}, random ${pct(end[2])}">`
       + [0, .5, 1].map((v) => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${pct(v)}</text>`).join('')
       + ticks.map((s) => `<text x="${x(s)}" y="${H - 6}" text-anchor="middle">${s.toLocaleString('en')}${s === 5000 ? ' steps' : ''}</text>`).join('')
-      + `<path class="ln" stroke="var(--blue)" d="${line(2)}"/><path class="ln" stroke="var(--gold)" d="${line(1)}"/>`
+      + `<path class="ln" stroke="var(--two)" d="${line(2)}"/><path class="ln" stroke="var(--one)" d="${line(1)}"/>`
       + `<text class="end" x="${x(end[0]) + 10}" y="${ya + 4}">Familiar ${pct(end[1])}</text><text class="end" x="${x(end[0]) + 10}" y="${yb + 4}">Random ${pct(end[2])}</text>`
       + `<g class="tip"></g></svg>`;
     const svg = $('#race-chart svg'), tip = $('.tip', svg);
@@ -77,7 +88,7 @@ function board(el, size, colour) {
       const r = svg.getBoundingClientRect(), s = ((e.clientX - r.left) / r.width * W - L) / (W - L - R) * LAST;
       const p = points.reduce((a, b) => (Math.abs(b[0] - s) < Math.abs(a[0] - s) ? b : a));
       const flip = x(p[0]) > W / 2 ? -1 : 1;
-      tip.innerHTML = `<line class="grid" style="stroke:rgba(255,255,255,.35)" x1="${x(p[0])}" x2="${x(p[0])}" y1="${T}" y2="${H - B}"/>`
+      tip.innerHTML = `<line class="grid" style="stroke:var(--line-strong)" x1="${x(p[0])}" x2="${x(p[0])}" y1="${T}" y2="${H - B}"/>`
         + `<text class="end" x="${x(p[0]) + 8 * flip}" y="${y(.3)}" text-anchor="${flip > 0 ? 'start' : 'end'}">Step ${p[0].toLocaleString('en')}: familiar ${pct(p[1])}, random ${pct(p[2])}</text>`;
     };
     svg.onpointerleave = () => { tip.innerHTML = ''; };
@@ -160,6 +171,24 @@ $('#network').innerHTML = bar('Presses at random', 100, 'blue')
   + bar('Same, but it can apply lessons to new squares', 99)
   + bar('Same, but it never revisits old memories', 17, '', 'Its recent guesses were still right 99.6% of the time.');
 
+// ---- 6. the parent (audit/results-parent.md, corrected worlds)
+{
+  const pair = (name, home, alone, small) => `<div class="row pair"><div class="top"><span>${name}</span><span>${home}%, then <b>${alone}%</b></span></div><div class="track"><div class="fill base" style="width:${home}%"></div></div><div class="track"><div class="fill" style="width:${alone}%"></div></div><small>${small}</small></div>`;
+  $('#parent').innerHTML = '<div class="legend"><span><i class="key base"></i>Just before the parent leaves</span><span><i class="key gold"></i>Later, alone in a new world</span></div>'
+    + pair('No parent', 47, 46, 'Some found curiosity by themselves. Others stayed stuck.')
+    + pair('Stepped in only when it was stuck', 79, 42, 'Knew far more while helped, and about as much as no parent afterwards.')
+    + pair('Led half the time, then slowly let go', 42, 20, 'Our favourite to win.')
+    + pair('Led half the time until the day it left', 85, 20, 'The best while the parent was there.');
+  const ask = $('#parent-ask');
+  ask.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    ask.querySelectorAll('button').forEach((x) => { x.setAttribute('aria-pressed', x === b); x.disabled = x !== b; });
+    $('#parent-verdict').innerHTML = b.dataset.g === 'stuck' ? '<strong>You called it, and we didn’t.</strong>' : '<strong>That was our guess too.</strong>';
+    $('#parent-after').hidden = false; $('#parent-verdict').focus();
+    ask.onclick = null;
+  };
+}
+
 // ---- 7. recall: answer from memory, then again after longer and longer gaps
 {
   const CARDS = [
@@ -171,6 +200,8 @@ $('#network').innerHTML = bar('Presses at random', 100, 'blue')
     ['stove', 'What is the hot stove effect?', 'You stop learning about whatever you avoid, so a wrong belief about it never gets corrected.'],
     ['agree', 'Two methods agree perfectly. What should you still ask?', 'How much of the world did either of them check? Both may have looked only in the same familiar place.'],
     ['forget', 'When did loving the familiar cost the network almost everything?', 'When it never revisited old memories. It ended up knowing 17%, and was still right about its recent guesses.'],
+    ['parent', 'Why did the child of a parent on a timetable do badly once it was alone?', 'The parent made the discoveries. The child’s own presses rarely taught it anything, so it never came to like the new.'],
+    ['last', 'We froze the child’s tastes. Which parent was best after it left?', 'None. Every child ended near 20%. Only curiosity had outlasted the parent.'],
     ['you', 'Where in your own life might you be picking your own test?', 'Only you can answer this one. Name one place, and one thing you could try there this week.'],
   ];
   const GAPS = [1, 3, 7, 21, 60], DAY = 864e5, KEY = 'dot-recall';

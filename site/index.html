@@ -7,18 +7,21 @@
 <meta name="description" content="A small world you can play with, showing how a learner can be right every time and still know very little.">
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
 </head>
 <body>
 <header class="bar"><a href="https://thexi.dev"><img src="icon.svg" alt="" width="22" height="22"> CIF AI</a></header>
 <main>
   <section class="intro">
-    <h1>The dot that stopped learning</h1>
+    <p class="kicker">An experiment you can play</p>
+    <h1>The dot that <span class="mark">stopped learning</span></h1>
     <p class="lead">It was right every time. It knew three quarters of its world. This page lets you see how both can be true, in about five minutes.</p>
   </section>
 
   <div id="recall-top"></div>
 
   <section aria-labelledby="h-play">
+    <p class="tag">Your turn</p>
     <h2 id="h-play">You are the dot</h2>
     <p>You start knowing nothing. Press a button and see where it takes you. Each square has four wedges, one for each button. A wedge lights up once you know what that button does there.</p>
     <div class="play">
@@ -37,6 +40,7 @@
   </section>
 
   <section aria-labelledby="h-race">
+    <p class="tag">The race</p>
     <h2 id="h-race">Two dots, one difference</h2>
     <p>Both press at random for their first 100 steps. Then one starts to prefer buttons it has pressed often before. The other keeps pressing at random. After 5,000 steps, which will know more of the world?</p>
     <div id="race-ask" class="choices" role="group" aria-label="Your prediction">
@@ -54,6 +58,7 @@
   </section>
 
   <section aria-labelledby="h-lab">
+    <p class="tag">The lab</p>
     <h2 id="h-lab">Break it, then fix it</h2>
     <p>Change one thing at a time. Each result is the average of 20 new worlds. Say what you expect before you move anything.</p>
     <div class="lab">
@@ -77,6 +82,7 @@
   </section>
 
   <section aria-labelledby="h-abilities">
+    <p class="tag">Starting out</p>
     <h2 id="h-abilities">What does a learner need to start with?</h2>
     <p>That was the original question. The first version said five abilities were enough, and never tested removing one. So we removed them. The complete learner knows 77% of its world.</p>
     <div id="abilities" class="bars"></div>
@@ -85,13 +91,34 @@
   </section>
 
   <section aria-labelledby="h-net">
+    <p class="tag">A harder test</p>
     <h2 id="h-net">The prediction that failed</h2>
     <p>Was this only a quirk of one simple program? We swapped its memory for a small neural network. Before running it, we wrote down that loving the familiar would cost at least 10 points. It cost 8.8. <strong>By our own rule, we were wrong about how big the effect is.</strong></p>
     <div id="network" class="bars"></div>
     <p>So the honest claim is smaller. A dot that prefers the familiar and settles lost something in every version. It costs little if you can apply old lessons to new places. It costs nearly everything if you never revisit what you once learned.</p>
   </section>
 
+  <section aria-labelledby="h-parent">
+    <p class="tag">Growing up</p>
+    <h2 id="h-parent">What does a parent leave behind?</h2>
+    <p>Someone who cares for newborns told us three things. Lead with the strongest senses while the weaker ones grow. Early abilities get used up, because each age is a different world. And the parent has to change tactics too.</p>
+    <p>So we built a dot that grows up. Touch works from birth, and sight clears slowly. It lives through three ages, and in each one the buttons change meaning. A parent can press some buttons for it. Then the parent leaves, the world changes once more, and the dot is on its own.</p>
+    <p><strong>Which two children know most of that last world?</strong></p>
+    <div id="parent-ask" class="choices" role="group" aria-label="Your prediction">
+      <button data-g="fading">The two whose parent led on a timetable</button>
+      <button data-g="stuck">No parent, and one who stepped in only when it was stuck</button>
+    </div>
+    <div id="parent-after" aria-live="polite" hidden>
+      <p id="parent-verdict" tabindex="-1"></p>
+      <div id="parent" class="bars"></div>
+      <p>We had predicted that a parent who slowly lets go would win. <strong>We were wrong.</strong> A parent on a timetable, even a fading one, kept making the discoveries itself. The child’s own presses rarely taught it anything, so it never came to like the new.</p>
+      <p>When we froze the child’s tastes, every parent left it in the same place, near 20%. Here, what lasted wasn’t what the parent taught. It was <strong>whether the child had become curious.</strong></p>
+      <p class="note">Averages of 200 worlds. We found a flaw in our first set of worlds and these are the corrected numbers. Our prediction failed in both. How a dot’s tastes change is our assumption, and the result depends on it: in children who picked up habits faster, letting go slowly did beat never letting go. This is a toy, not advice. Real babies need looking after.</p>
+    </div>
+  </section>
+
   <section aria-labelledby="h-names">
+    <p class="tag">The names</p>
     <h2 id="h-names">What researchers call it</h2>
     <p>You have now seen each of these happen. The names let you look them up.</p>
     <dl class="names">
@@ -109,6 +136,12 @@
       <dd>A learner that loves surprise can get stuck watching static. We predicted this would hurt our network. It was drawn to the static, but still learned the rest. <a href="https://arxiv.org/abs/1808.04355">Burda and others, 2018</a></dd>
       <dt>Catastrophic forgetting</dt>
       <dd>Networks that learn one thing after another can lose the earlier things. It is the likely reason for the 17% above. <a href="https://www.cell.com/trends/cognitive-sciences/abstract/S1364-6613(99)01294-2">French, 1999</a></dd>
+      <dt>Scaffolding</dt>
+      <dd>A helper makes a task small enough for a child to manage, then the child does it. <a href="https://psycnet.apa.org/record/1976-24805-001">Wood, Bruner and Ross, 1976</a></dd>
+      <dt>The double-edged sword of pedagogy</dt>
+      <dd>Teaching children directly can narrow what they go on to explore. This is the closest match to our parents. <a href="https://pubmed.ncbi.nlm.nih.gov/21216395/">Bonawitz and others, 2011</a></dd>
+      <dt>Passive learning</dt>
+      <dd>A learner that only watches another’s choices can do far worse than the one choosing, even with the same experiences. <a href="https://research.google/pubs/the-difficulty-of-passive-learning-in-deep-reinforcement-learning/">Ostrovski, Castro and Dabney, 2021</a></dd>
     </dl>
     <details>
       <summary>The same idea in symbols</summary>
@@ -126,6 +159,7 @@
 <footer>
   <p>Made by CIF AI. <a href="https://github.com/achillesheel02/cif-stage0/tree/audit/falsification/audit">Read the full audit and the code</a>. Your recall answers are kept in this browser only.</p>
 </footer>
+<button id="theme" type="button">Dark</button>
 <script type="module" src="app.js"></script>
 </body>
 </html>
