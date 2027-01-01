@@ -144,6 +144,47 @@ export class Wanderer {
   }
 }
 
+// Skills that take practice, one per 2x2 tile, and a dot that can change its mindset. See examples/practice.rs.
+// Kinds: 0 easy, 1 steady, 2 slow start, 3 impossible.
+export const tileOf = (s) => (s >> 4) * 4 + (s % 8 >> 1);
+export const skillAt = (kind, t) => [Math.min(1, t / 5), Math.min(1, t / 400), Math.min(1, Math.max(0, (t - 200) / 200)), 0][kind];
+export class Practiser {
+  constructor(seeks, seed, kinds) {
+    Object.assign(this, { seeks, random: rng(seed), kinds, square: 36, steps: 0, heat: 2, spell: 0, felt: [], sum: 0 });
+    this.tries = new Array(16).fill(0); this.wrong = this.tries.map(() => []); this.better = new Array(16).fill(0); this.surprise = new Array(16).fill(1);
+  }
+  skill(t) { return skillAt(this.kinds[t], this.tries[t]); }
+  mean(kind) {
+    const on = [...this.kinds.keys()].filter((t) => (kind === undefined ? this.kinds[t] < 3 : this.kinds[t] === kind));
+    return on.reduce((x, t) => x + this.skill(t), 0) / on.length;
+  }
+  step() {
+    let now = this.seeks;
+    if (now === 'mindset') {
+      if (this.spell) { if (!--this.spell) { this.felt = []; this.sum = 0; } } else if (this.felt.length === 100 && this.sum / 100 < .05) this.spell = 50;
+      now = this.spell ? 'surprise' : 'better';
+    }
+    const s = this.square;
+    let b = 3;
+    if (this.steps < 100) b = Math.floor(this.random() * 4);
+    else {
+      const want = [0, 1, 2, 3].map((x) => { const t = tileOf(move(8, s, x)); return (now === 'least' ? -Math.log(this.tries[t] + 1) : this[now][t]) / this.heat; });
+      const top = Math.max(...want), e = want.map((w) => Math.exp(w - top));
+      let r = this.random() * e.reduce((x, y) => x + y, 0);
+      for (let i = 0; i < 4; i++) { if (r < e[i]) { b = i; break; } r -= e[i]; }
+    }
+    const t = tileOf(s), q = this.wrong[t], share = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+    q.push(this.random() >= this.skill(t) ? 1 : 0); if (q.length > 100) q.shift();
+    this.tries[t]++;
+    const h = q.length >> 1;
+    this.better[t] = q.length < 20 ? 0 : Math.max(0, share(q.slice(0, h)) - share(q.slice(h)));
+    this.surprise[t] = share(q.slice(-20));
+    if (!this.spell) { this.felt.push(this.better[t]); this.sum += this.better[t]; if (this.felt.length > 100) this.sum -= this.felt.shift(); }
+    if (this.steps >= 100) this.heat = Math.max(.01, this.heat * .995);
+    this.square = move(8, s, b); this.steps++;
+  }
+}
+
 export function average(options, worlds = 20, steps = 5000, seed = 1) {
   let exam = 0, recent = 0;
   for (let i = 0; i < worlds; i++) {

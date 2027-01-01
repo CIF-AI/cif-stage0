@@ -1,6 +1,7 @@
 //! A world where skills take practice, and a dot that changes its mindset when it plateaus.
 //! Design and predictions: audit/PREDICTIONS-PRACTICE.md
-//! Usage: cargo run --release --example practice -- [worlds]
+//! Usage: cargo run --release --example practice -- [worlds] [after]
+//! `after` runs the follow-up written after the main results were seen: a timer control and other worlds.
 use rand::{rngs::StdRng, seq::SliceRandom, Rng, SeedableRng};
 use std::collections::VecDeque;
 
@@ -14,7 +15,10 @@ const LOOKBACK: usize = 100;
 enum Seeks { Random, Least, Surprise, Better }
 /// What to switch to on a plateau, for how long, and how little improvement counts as one.
 #[derive(Clone, Copy)]
-struct Switch { to: Seeks, spell: usize, under: f64 }
+struct Switch { to: Seeks, spell: usize, under: f64, timer: Option<usize> }
+/// Tiles of each kind: easy, steady, slow start, impossible.
+type Mix = [usize; 4];
+const MAIN: Mix = [4, 4, 4, 4];
 
 fn press(s: usize, b: usize) -> usize {
     let (r, c) = (s / N, s % N);
@@ -35,20 +39,21 @@ fn falling(q: &VecDeque<bool>) -> f64 {
 }
 
 /// Every MARK steps: average skill at [easy, steady, slow], steps in the impossible, steps in another mindset.
-fn run(seeks: Seeks, switch: Option<Switch>, seed: u64) -> Vec<[f64; 5]> {
+fn run(seeks: Seeks, switch: Option<Switch>, mix: Mix, seed: u64) -> Vec<[f64; 5]> {
     let mut rng = StdRng::seed_from_u64(seed);
-    let mut kinds: Vec<usize> = (0..16).map(|i| i / 4).collect();
+    let mut kinds: Vec<usize> = (0..4).flat_map(|k| vec![k; mix[k]]).collect();
     kinds.shuffle(&mut rng);
     let mut tries = [0usize; 16];
     let mut wrong: Vec<VecDeque<bool>> = vec![VecDeque::new(); 16];
     let (mut better, mut surprise) = ([0f64; 16], [1f64; 16]); // an untried tile counts as surprising
     let mut felt: VecDeque<f64> = VecDeque::new();
-    let (mut s, mut heat, mut spell, mut lost, mut away) = (N / 2 * N + N / 2, 2.0f64, 0usize, 0f64, 0f64);
+    let (mut s, mut heat, mut since, mut spell, mut lost, mut away) = (N / 2 * N + N / 2, 2.0f64, 0usize, 0usize, 0f64, 0f64);
     let mut out = vec![];
     for step in 0..STEPS {
         let mut now = seeks;
         if let Some(w) = switch {
-            if spell > 0 { spell -= 1; if spell == 0 { felt.clear(); } }
+            if spell > 0 { spell -= 1; if spell == 0 { felt.clear(); since = 0; } }
+            else if let Some(gap) = w.timer { since += 1; if step >= WARMUP && since > gap { spell = w.spell; } }
             else if step >= WARMUP && felt.len() == LOOKBACK && felt.iter().sum::<f64>() / (LOOKBACK as f64) < w.under { spell = w.spell; }
             if spell > 0 { now = w.to; away += 1.0; }
         }
@@ -78,7 +83,7 @@ fn run(seeks: Seeks, switch: Option<Switch>, seed: u64) -> Vec<[f64; 5]> {
         s = press(s, b);
         if (step + 1) % MARK == 0 {
             let mut o = [0.0, 0.0, 0.0, lost, away];
-            for i in 0..16 { if kinds[i] < 3 { o[kinds[i]] += skill(kinds[i], tries[i]) / 4.0; } }
+            for i in 0..16 { if kinds[i] < 3 { o[kinds[i]] += skill(kinds[i], tries[i]) / mix[kinds[i]] as f64; } }
             out.push(o);
         }
     }
@@ -93,8 +98,9 @@ fn stat(v: &[f64]) -> (f64, f64) {
 
 fn main() {
     let worlds: u64 = std::env::args().nth(1).and_then(|x| x.parse().ok()).unwrap_or(1000);
-    let to = |to, spell, under| Some(Switch { to, spell, under });
+    let to = |to, spell, under| Some(Switch { to, spell, under, timer: None });
     use Seeks::*;
+    if std::env::args().nth(2).is_some() { return after(worlds); }
     let all = [("random", Random, None), ("least tried", Least, None), ("surprise", Surprise, None), ("getting better", Better, None),
         ("mindset to random", Better, to(Random, 50, 0.05)), ("mindset to surprise", Better, to(Surprise, 50, 0.05)),
         ("mindset to least tried", Better, to(Least, 50, 0.05)),
@@ -105,7 +111,7 @@ fn main() {
     let mean = |x: &[f64; 5]| 100.0 * (x[0] + x[1] + x[2]) / 3.0;
     let mut keep = vec![];
     for (name, s, w) in all {
-        let v: Vec<_> = (0..worlds).map(|i| run(s, w, 90000 + i)).collect();
+        let v: Vec<_> = (0..worlds).map(|i| run(s, w, MAIN, 90000 + i)).collect();
         let end: Vec<f64> = v.iter().map(|r| mean(&r[at(STEPS)])).collect();
         let part = |j: usize, k: f64| stat(&v.iter().map(|r| r[at(STEPS)][j] * k).collect::<Vec<_>>());
         let (a, ae) = stat(&end);
@@ -122,6 +128,30 @@ fn main() {
     for step in [100, 500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000] {
         let c: Vec<String> = (0..6).map(|i| format!("{:.1}", stat(&keep[i].2.iter().map(|r| mean(&r[at(step)])).collect::<Vec<_>>()).0)).collect();
         println!("| {step} | {} |", c.join(" | "));
+    }
+}
+
+/// Written after the main results. Is it noticing the plateau that helps, or any dose of surprise?
+fn after(worlds: u64) {
+    use Seeks::*;
+    let plateau = |spell, under| Some(Switch { to: Surprise, spell, under, timer: None });
+    let timed = |spell, gap| Some(Switch { to: Surprise, spell, under: 0.0, timer: Some(gap) });
+    let dots = [("random", Random, None), ("least tried", Least, None), ("getting better", Better, None),
+        ("surprise on a plateau, 50 steps", Better, plateau(50, 0.05)), ("surprise on a timer, 50 steps", Better, timed(50, 200)),
+        ("surprise on a plateau, 200 steps", Better, plateau(200, 0.05)), ("surprise on a timer, 200 steps", Better, timed(200, 300))];
+    for (title, mix) in [("Same world", MAIN), ("No slow starters", [4, 8, 0, 4]), ("Nothing impossible", [6, 5, 5, 0]), ("Half impossible", [2, 3, 3, 8])] {
+        println!("\n### {title} {mix:?}\n\n| Dot | Average skill at 2,500 % | At 5,000 % | Time in other mindset % |\n|---|---|---|---|");
+        let score = |x: &[f64; 5]| 100.0 * (0..3).map(|k| x[k] * mix[k] as f64).sum::<f64>() / (mix[0] + mix[1] + mix[2]) as f64;
+        let mut ends = vec![];
+        for (name, s, w) in dots {
+            let v: Vec<_> = (0..worlds).map(|i| run(s, w, mix, 95000 + i)).collect();
+            let end: Vec<f64> = v.iter().map(|r| score(&r[STEPS / MARK - 1])).collect();
+            let ((h, he), (a, ae)) = (stat(&v.iter().map(|r| score(&r[STEPS / 2 / MARK - 1])).collect::<Vec<_>>()), stat(&end));
+            println!("| {name} | {h:.1} ±{he:.1} | {a:.1} ±{ae:.1} | {:.1} |", stat(&v.iter().map(|r| r[STEPS / MARK - 1][4] * 0.02).collect::<Vec<_>>()).0);
+            ends.push(end);
+        }
+        let d = |a: usize, b: usize| { let (m, e) = stat(&ends[a].iter().zip(&ends[b]).map(|(x, y)| x - y).collect::<Vec<_>>()); format!("{m:+.1} ±{e:.1}") };
+        println!("\nPlateau minus timer: {} (50 steps), {} (200 steps). Plateau, 50 steps, minus least tried: {}.", d(3, 4), d(5, 6), d(3, 1));
     }
 }
 

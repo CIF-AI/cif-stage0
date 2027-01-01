@@ -150,6 +150,24 @@
     </div>
   </section>
 
+  <section aria-labelledby="h-pr">
+    <p class="tag">Practice</p>
+    <h2 id="h-pr">When to change your mindset</h2>
+    <p>Here each tile is a skill, and skills take practice. Some are easy. Some improve a little with every try. Some show nothing for the first 200 tries, then start to come, like a baby learning to walk. Some are impossible. There isn’t much time to waste.</p>
+    <p>The last dot is a new kind. It practises what it is getting better at, but when it stops improving it changes its mindset and goes after surprise for a while. Which dot ends up most skilled?</p>
+    <div class="toy">
+      <div class="tv"><div id="pr-least"><h3>Least tried</h3><canvas width="320" height="320" role="img" aria-label="Board for the dot: least tried"></canvas><dl><dt>Average skill</dt><dd class="pr-k">0%</dd><dt>Slow starters</dt><dd class="pr-s">0%</dd></dl></div><div id="pr-surprise"><h3>Surprise</h3><canvas width="320" height="320" role="img" aria-label="Board for the dot: surprise"></canvas><dl><dt>Average skill</dt><dd class="pr-k">0%</dd><dt>Slow starters</dt><dd class="pr-s">0%</dd></dl></div><div id="pr-better"><h3>Getting better</h3><canvas width="320" height="320" role="img" aria-label="Board for the dot: getting better"></canvas><dl><dt>Average skill</dt><dd class="pr-k">0%</dd><dt>Slow starters</dt><dd class="pr-s">0%</dd></dl></div><div id="pr-mindset"><h3>Changes mindset</h3><canvas width="320" height="320" role="img" aria-label="Board for the dot: changes mindset"></canvas><dl><dt>Average skill</dt><dd class="pr-k">0%</dd><dt>Slow starters</dt><dd class="pr-s">0%</dd></dl></div></div>
+      <p class="note">Step <span id="pr-steps">0</span> of 5,000</p>
+      <div class="choices"><button id="pr-go">Let all four practise</button></div>
+      <p id="pr-note" class="note" aria-live="polite">Darker blue means more skilled. Outlined tiles are the slow starters. Static is impossible.</p>
+    </div>
+    <div id="pr-after" hidden>
+      <p>In 1,000 worlds, the dot that changes its mindset came first, with an average skill of 83%. The least tried reached 78%, getting better alone 74%, and surprise alone 39%.</p>
+      <p><strong>A slow starter looks just like something impossible, until it doesn’t.</strong> The dot that only follows improvement gives up on both. Surprise is a terrible way to live, but a good place to visit: it sends the dot back to what it is still bad at.</p>
+      <p class="note">Before running it, we guessed that a change of mindset would help, and it did. We also guessed that getting better would beat the other plain dots, and that was wrong. We also checked whether noticing the plateau is the clever part. Mostly it isn’t: switching on a plain timer did almost as well. And where there are no slow starters, getting better alone did best.</p>
+    </div>
+  </section>
+
   <section aria-labelledby="h-names">
     <p class="tag">The names</p>
     <h2 id="h-names">What researchers call it</h2>
@@ -200,7 +218,7 @@
     </ol>
     <p>Nobody here has answered these yet:</p>
     <ul class="steps">
-      <li>Is there a world where seeking what you are getting better at beats seeking what you have tried least?</li>
+      <li>Is there a better sign of being stuck than a plateau? For our dot, a plain timer did almost as well.</li>
       <li>What if two dots can copy each other?</li>
       <li>What if the parent is sometimes wrong?</li>
     </ul>
