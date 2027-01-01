@@ -5,17 +5,6 @@ history.scrollRestoration = 'manual'; // a return visit starts with the recall q
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 
-// ---- light and dark
-{
-  const b = $('#theme'), root = document.documentElement;
-  const label = () => { b.textContent = root.dataset.theme === 'dark' ? 'Light' : 'Dark'; b.setAttribute('aria-label', `Switch to ${b.textContent.toLowerCase()} colours`); };
-  b.onclick = () => {
-    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'; label();
-    try { localStorage.setItem('dot-theme', root.dataset.theme); } catch { /* storage is off: the choice lasts for this visit */ }
-  };
-  label();
-}
-
 // ---- boards: every square is four wedges, one per button
 function board(el, size, colour) {
   const u = 60, g = 2, NS = 'http://www.w3.org/2000/svg';
@@ -175,10 +164,10 @@ $('#network').innerHTML = bar('Presses at random', 100, 'blue')
 {
   const pair = (name, home, alone, small) => `<div class="row pair"><div class="top"><span>${name}</span><span>${home}%, then <b>${alone}%</b></span></div><div class="track"><div class="fill base" style="width:${home}%"></div></div><div class="track"><div class="fill" style="width:${alone}%"></div></div><small>${small}</small></div>`;
   $('#parent').innerHTML = '<div class="legend"><span><i class="key base"></i>Just before the parent leaves</span><span><i class="key gold"></i>Later, alone in a new world</span></div>'
-    + pair('No parent', 47, 46, 'Some found curiosity by themselves. Others stayed stuck.')
-    + pair('Stepped in only when it was stuck', 79, 42, 'Knew far more while helped, and about as much as no parent afterwards.')
+    + pair('No parent', 48, 50, 'Some found curiosity by themselves. Others stayed stuck.')
+    + pair('Stepped in only when it was stuck', 79, 44, 'Knew far more while helped, and a little less than with no parent afterwards.')
     + pair('Led half the time, then slowly let go', 42, 20, 'Our favourite to win.')
-    + pair('Led half the time until the day it left', 85, 20, 'The best while the parent was there.');
+    + pair('Led half the time until the day it left', 85, 19, 'The best while the parent was there.');
   const ask = $('#parent-ask');
   ask.onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
@@ -202,6 +191,9 @@ $('#network').innerHTML = bar('Presses at random', 100, 'blue')
     ['forget', 'When did loving the familiar cost the network almost everything?', 'When it never revisited old memories. It ended up knowing 17%, and was still right about its recent guesses.'],
     ['parent', 'Why did the child of a parent on a timetable do badly once it was alone?', 'The parent made the discoveries. The child’s own presses rarely taught it anything, so it never came to like the new.'],
     ['last', 'We froze the child’s tastes. Which parent was best after it left?', 'None. Every child ended near 20%. Only curiosity had outlasted the parent.'],
+    ['agree-fast', 'Why can a group learn more when its people are slow to agree?', 'Slow learners keep their odd ideas long enough for the group to learn from the good ones.'],
+    ['progress', 'What should a curious mind chase, if not the familiar or the surprising?', 'Whatever it is getting better at. That avoids what is already known and what can never be known.'],
+    ['ride', 'Two learners get the same lessons, but only one chooses them. Why does the other do worse?', 'Its mistakes are never tried, so they are never corrected.'],
     ['you', 'Where in your own life might you be picking your own test?', 'Only you can answer this one. Name one place, and one thing you could try there this week.'],
   ];
   const GAPS = [1, 3, 7, 21, 60], DAY = 864e5, KEY = 'dot-recall';

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nine papers you can play with</title>
+<meta name="description" content="Short interactive explanations of nine papers about learning, curiosity and forgetting.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<header class="bar"><a class="home" href="https://thexi.dev"><img src="icon.svg" alt="" width="22" height="22"> CIF AI</a><nav aria-label="Pages"><a href="./">Experiment</a><a href="papers" aria-current="page">Papers</a></nav></header>
+<main>
+  <section class="intro">
+    <p class="kicker">The ideas behind the dot</p>
+    <h1>Nine papers you can <span class="mark">play with</span></h1>
+    <p class="lead">Each one asks a question about learning. Guess first, then move something and see.</p>
+  </section>
+  <section class="index" aria-label="The nine questions"><ol>
+    <li><a href="#march">Why shouldn’t everyone agree quickly?</a><span>March, 1991</span></li>
+    <li><a href="#stove">Why do bad first impressions last?</a><span>Denrell and March, 2001</span></li>
+    <li><a href="#dark">Why don’t we all sit in a dark room?</a><span>Friston, Thornton and Clark, 2012</span></li>
+    <li><a href="#progress">What should a curious mind chase?</a><span>Oudeyer, Kaplan and Hafner, 2007</span></li>
+    <li><a href="#tv">Can curiosity get stuck?</a><span>Burda and others, 2018</span></li>
+    <li><a href="#forget">Can learning something new erase something old?</a><span>McCloskey and Cohen, 1989; French, 1999</span></li>
+    <li><a href="#teach">Can teaching stop a child from exploring?</a><span>Bonawitz and others, 2011</span></li>
+    <li><a href="#ride">Is watching as good as doing?</a><span>Ostrovski, Castro and Dabney, 2021</span></li>
+    <li><a href="#recall">Reread it, or try to remember it?</a><span>Roediger and Karpicke, 2006</span></li>
+  </ol></section>
+
+  <section id="march" aria-labelledby="h-march">
+    <p class="tag">March, 1991</p>
+    <h2 id="h-march">Why shouldn’t everyone agree quickly?</h2>
+    <p>Fifty people hold beliefs about 30 facts. There is also one official view. People copy it, and it learns from whoever knows more than it does. This is March’s own model, running live.</p>
+    <div class="toy"><canvas id="march-c" class="wide" role="img" aria-label="Fifty people by thirty facts"></canvas><div class="legend"><span><i class="key blue"></i>Right</span><span><i class="key gold"></i>Wrong</span><span><i class="key dim"></i>No opinion</span></div><label class="slide">How fast people copy the official view <output id="march-o"></output><input id="march-r" type="range" min="0.1" max="0.9" step="0.1" value="0.9"></label><div class="choices"><button id="march-go">Run 80 rounds</button></div><p id="march-note" class="note" aria-live="polite">Each column is one fact, and the thick top row is the official view. Run it fast, then slow.</p></div>
+    <p>Fast copying gives agreement sooner and knowledge that stops growing. Slow learners keep their odd ideas long enough for the group to learn from them. March called the balance <b>exploration and exploitation</b>.</p>
+    <p>Our dot settled too fast, just like a group that agrees too soon.</p>
+    <p class="note"><a href="https://sjbae.pbworks.com/f/march+1991.pdf">Read the paper</a>.</p>
+  </section>
+
+  <section id="stove" aria-labelledby="h-stove">
+    <p class="tag">Denrell and March, 2001</p>
+    <h2 id="h-stove">Why do bad first impressions last?</h2>
+    <p>A hundred people try the same perfectly average café. Luck decides whether the first visit is good or bad. Will their opinions even out?</p>
+    <div class="toy"><div id="stove-v"></div><div class="choices"><button id="stove-free">Go back only if you liked it</button><button id="stove-all">Everyone goes back</button></div><p id="stove-note" class="note" aria-live="polite">Each dot is a person’s opinion. The line in the middle is the truth.</p></div>
+    <p>If you like something too much, you go back and find out. If you dislike it too much, you stay away and never do. So <b>unfair bad opinions survive</b>, even when everyone reasons well. The name comes from Mark Twain’s cat, which never sits on a hot stove again, or a cold one.</p>
+    <p>The dot’s untried buttons are the café it never went back to.</p>
+    <p class="note"><a href="https://pubsonline.informs.org/doi/10.1287/orsc.12.5.523.10092">Read the paper</a>. We read the authors’ abstract and <a href="https://repositori.upf.edu/server/api/core/bitstreams/e5447f48-3000-4f42-9368-af92809bc9b8/content">a later chapter by Denrell and Le Mens</a>, not the full 2001 paper.</p>
+  </section>
+
+  <section id="dark" aria-labelledby="h-dark">
+    <p class="tag">Friston, Thornton and Clark, 2012</p>
+    <h2 id="h-dark">Why don’t we all sit in a dark room?</h2>
+    <p>One theory says brains try to avoid surprise. Then the safest life would be a dark, silent room. Change what this creature expects from life, and see where it goes.</p>
+    <div class="toy"><div id="dark-v"></div><label class="slide">What it expects from life <output id="dark-o"></output><input id="dark-r" type="range" min="0.05" max="0.95" step="0.05" value="0.1"><span class="ends"><span>Stillness</span><span>Light and company</span></span></label><p id="dark-note" class="note" aria-live="polite"></p></div>
+    <p>The paper is a conversation between three thinkers. Their answer is that surprise depends on <b>what you expect</b>. A creature built for a lively world finds a dark room very surprising, and leaves. They still disagree about how much this explains.</p>
+    <p>Our dot was born expecting the familiar, so its corner felt right.</p>
+    <p class="note"><a href="https://www.frontiersin.org/articles/10.3389/fpsyg.2012.00130/pdf">Read the paper</a>. The bars use a simple surprise formula. The paper argues in words and gives no such numbers.</p>
+  </section>
+
+  <section id="progress" aria-labelledby="h-progress">
+    <p class="tag">Oudeyer, Kaplan and Hafner, 2007</p>
+    <h2 id="h-progress">What should a curious mind chase?</h2>
+    <p>A robot can play with something easy, something hard, or something random that can never be learned. Choose what it should seek.</p>
+    <div class="toy"><div class="choices" id="prog-b"><button data-k="certain">What it is sure of</button><button data-k="surprise">What surprises it most</button><button data-k="progress">What it is getting better at</button></div><div id="prog-v"></div><p id="prog-note" class="note" aria-live="polite">Pick one to see how it spends 1,500 turns.</p></div>
+    <p>Chasing <b>progress</b> avoids both traps. Their simulated robot started with the easy thing, then moved to the harder one by itself, and ignored the random one. Nobody gave it a timetable.</p>
+    <p>This is probably what our dot should have wanted.</p>
+    <p class="note"><a href="https://infoscience.epfl.ch/record/115468/files/oudeyer-kaplan-hafner-ieeetec07.pdf">Read the paper</a>. A simplified version of their method.</p>
+  </section>
+
+  <section id="tv" aria-labelledby="h-tv">
+    <p class="tag">Burda and others, 2018</p>
+    <h2 id="h-tv">Can curiosity get stuck?</h2>
+    <p>This walker goes wherever it expects the most surprise. Let it explore the room. Then put a TV showing random static in it.</p>
+    <div class="toy"><div class="split"><canvas id="tv-c" role="img" aria-label="A nine by nine room"></canvas><div><div class="choices"><button id="tv-off">Explore the room</button><button id="tv-on">Explore with a TV</button></div><p class="count"><b id="tv-n">0</b> of 81 squares seen</p><p id="tv-note" class="note" aria-live="polite">Darker squares were visited more often.</p></div></div></div>
+    <p>Curiosity alone did surprisingly well across 54 games and worlds. But with a TV in a maze, <b>learning slowed drastically</b>, because static is always new. Given long enough, some learners still got there.</p>
+    <p>We predicted this trap would hurt our network. It was drawn to the noise, but still learned the rest.</p>
+    <p class="note"><a href="https://arxiv.org/abs/1808.04355">Read the paper</a>. A small stand-in for their 3D maze.</p>
+  </section>
+
+  <section id="forget" aria-labelledby="h-forget">
+    <p class="tag">McCloskey and Cohen, 1989; French, 1999</p>
+    <h2 id="h-forget">Can learning something new erase something old?</h2>
+    <p>A real little neural network in your browser has just learned to add 1. Now teach it to add 2, and watch the old sums.</p>
+    <div class="toy"><div id="sum-v"></div><div class="choices"><button id="sum-new">Teach only the new sums</button><button id="sum-mix">Teach new sums, and practise the old</button></div><p id="sum-note" class="note" aria-live="polite"></p></div>
+    <p>In 1989 a network that learned its “twos” lost its “ones”. This became known as <b>catastrophic forgetting</b>. Mixing in old examples is one of the main cures.</p>
+    <p>Our network that never revisited old memories ended up knowing 17% of its world.</p>
+    <p class="note"><a href="https://www.cell.com/trends/cognitive-sciences/abstract/S1364-6613(99)01294-2">Read the paper</a>. We know the 1989 study from later papers that describe it. This network is our own small copy of the idea.</p>
+  </section>
+
+  <section id="teach" aria-labelledby="h-teach">
+    <p class="tag">Bonawitz and others, 2011</p>
+    <h2 id="h-teach">Can teaching stop a child from exploring?</h2>
+    <p>This toy does four things. Press its parts and find them all.</p>
+    <div class="toy"><div id="toy-v"></div><p id="toy-note" class="note" aria-live="polite">0 of 4 found</p><div id="toy-q"><p><strong>In the study, 85 preschoolers got a toy like this. Which children found the most of the other three surprises?</strong></p><div class="choices"><button data-k="t">Those shown “this is how my toy works”</button><button data-k="n">Those who saw an adult find the squeak by accident</button></div></div><div id="toy-r" hidden></div></div>
+    <p>Children who were <b>taught</b> one function found fewer of the others, and spent more of their time on the one they were shown. They weren’t being lazy. If a teacher who knows the toy shows you one thing, it’s sensible to think there is only one thing.</p>
+    <p>Our parents on a timetable did something similar. Their children stopped looking.</p>
+    <p class="note"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3369499/">Read the paper</a>. The numbers are from the paper’s first experiment. The drawing is ours.</p>
+  </section>
+
+  <section id="ride" aria-labelledby="h-ride">
+    <p class="tag">Ostrovski, Castro and Dabney, 2021</p>
+    <h2 id="h-ride">Is watching as good as doing?</h2>
+    <p>Two learners face eight doors with hidden prizes. Each has its own hunches. The driver picks the doors. The passenger sees every result and learns from it in exactly the same way.</p>
+    <div class="toy"><div id="ride-v"></div><label class="slide">How often the passenger gets to choose <output id="ride-o"></output><input id="ride-r" type="range" min="0" max="0.5" step="0.1" value="0"></label><div class="choices"><button id="ride-go">Take 60 turns</button></div><p id="ride-note" class="note" aria-live="polite">Bars show what each learner believes is behind a door. The line shows the truth.</p></div>
+    <p>The same experiences did not give the same skill. When the driver is wrong, it tries its mistake and fixes it. The passenger’s mistakes are never tried, so <b>they never get corrected</b>. Letting it make 10 to 20% of its own choices helped a lot. The idea goes back to a 1963 experiment by Held and Hein with young animals.</p>
+    <p>This is why our dots learned habits only from presses they chose themselves. It was our assumption, and this is the best case for it.</p>
+    <p class="note"><a href="https://arxiv.org/abs/2110.14020">Read the paper</a>. The paper used Atari games and deep networks. These doors show one part of the explanation.</p>
+  </section>
+
+  <section id="recall" aria-labelledby="h-recall">
+    <p class="tag">Roediger and Karpicke, 2006</p>
+    <h2 id="h-recall">Reread it, or try to remember it?</h2>
+    <p>Students read a short passage. Then half read it again, and half tried to write down what they remembered, with no feedback. A week later, how much did each group recall? Set your guesses.</p>
+    <div class="toy"><div id="rk-g"><label class="slide">Read it twice <output id="rk-ao"></output><input id="rk-a" type="range" min="0" max="100" step="1" value="50"></label><label class="slide">Read it once, then tested themselves <output id="rk-bo"></output><input id="rk-b" type="range" min="0" max="100" step="1" value="50"></label><div class="choices"><button id="rk-go">Show what happened</button></div></div><div id="rk-v"></div><p id="rk-note" class="note" aria-live="polite"></p></div>
+    <p>Rereading won after five minutes. <b>Remembering won after two days and after a week.</b> In a second experiment, the students who only reread were the most confident, and did the worst a week later.</p>
+    <p>Feeling sure and knowing are different things. It is also why this site asks you questions when you come back.</p>
+    <p class="note"><a href="https://journals.sagepub.com/doi/10.1111/j.1467-9280.2006.01693.x">Read the paper</a>.</p>
+  </section>
+</main>
+<footer><p>Made by CIF AI. These are short summaries with simplified models, so read the papers before you rely on them. <a href="./">Back to the dot</a>.</p></footer>
+<button id="theme" type="button">Dark</button>
+<script type="module" src="papers.js"></script>
+</body>
+</html>

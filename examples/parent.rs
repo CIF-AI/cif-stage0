@@ -215,9 +215,12 @@ fn main() {
         }
         return;
     }
+    // Optional: first seed and number of worlds, to check whether 200 was enough.
+    let num = |i: usize, d: u64| std::env::args().nth(i).and_then(|x| x.parse().ok()).unwrap_or(d);
+    let (first, worlds) = (num(2, 20000), num(3, 200));
     let parents = [("no parent", Parent::None), ("fading", Parent::Fading(0.5)), ("steady", Parent::Steady(0.5)), ("steady, same total help as fading", Parent::Steady(0.25)), ("watchful", Parent::Watchful(0.5))];
     let block = |title: &str, c: Setup| {
-        let all: Vec<_> = parents.iter().map(|&(n, parent)| { let v = runs(Setup { parent, ..c }, 20000, 200); row(&format!("{title}: {n}"), &v); v }).collect();
+        let all: Vec<_> = parents.iter().map(|&(n, parent)| { let v = runs(Setup { parent, ..c }, first, worlds); row(&format!("{title}: {n}"), &v); v }).collect();
         let d = |a: usize, b: usize, i: usize| { let (m, e) = stat(all[a].iter().zip(&all[b]).map(|(x, y)| x[i] - y[i])); format!("{m:+.1} ±{e:.1}") };
         format!("| {title} | {} | {} | {} | {} | {} |", d(1, 0, 3), d(1, 2, 3), d(1, 3, 3), d(4, 1, 3), d(2, 1, 2))
     };
@@ -232,7 +235,7 @@ fn main() {
         ("senses: sight only", Setup { senses: Senses::SightOnly, ..f }),
         ("senses: clear sight at birth", Setup { clear_at_birth: true, ..f }),
         ("old memories never weaken", Setup { fade: 1.0, ..f }),
-    ] { row(n, &runs(c, 20000, 200)); }
+    ] { row(n, &runs(c, first, worlds)); }
     println!("\nPaired differences in the exam, same worlds (points, 95% interval)\n\n| Block | Fading - none, alone | Fading - steady, alone | Fading - same total steady, alone | Watchful - fading, alone | Steady - fading, end of age 2 |\n|---|---|---|---|---|---|");
     for g in gaps { println!("{g}"); }
 }

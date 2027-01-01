@@ -10,7 +10,7 @@
 <script src="theme.js"></script>
 </head>
 <body>
-<header class="bar"><a href="https://thexi.dev"><img src="icon.svg" alt="" width="22" height="22"> CIF AI</a></header>
+<header class="bar"><a class="home" href="https://thexi.dev"><img src="icon.svg" alt="" width="22" height="22"> CIF AI</a><nav aria-label="Pages"><a href="./" aria-current="page">Experiment</a><a href="papers">Papers</a></nav></header>
 <main>
   <section class="intro">
     <p class="kicker">An experiment you can play</p>
@@ -113,14 +113,14 @@
       <div id="parent" class="bars"></div>
       <p>We had predicted that a parent who slowly lets go would win. <strong>We were wrong.</strong> A parent on a timetable, even a fading one, kept making the discoveries itself. The child’s own presses rarely taught it anything, so it never came to like the new.</p>
       <p>When we froze the child’s tastes, every parent left it in the same place, near 20%. Here, what lasted wasn’t what the parent taught. It was <strong>whether the child had become curious.</strong></p>
-      <p class="note">Averages of 200 worlds. We found a flaw in our first set of worlds and these are the corrected numbers. Our prediction failed in both. How a dot’s tastes change is our assumption, and the result depends on it: in children who picked up habits faster, letting go slowly did beat never letting go. This is a toy, not advice. Real babies need looking after.</p>
+      <p class="note">Averages of 2,000 worlds. We found a flaw in our first set of worlds, and these are the corrected numbers. Our prediction failed in both. How a dot’s tastes change is our assumption, and the result depends on it: in children who picked up habits faster, letting go slowly did beat never letting go. This is a toy, not advice. Real babies need looking after.</p>
     </div>
   </section>
 
   <section aria-labelledby="h-names">
     <p class="tag">The names</p>
     <h2 id="h-names">What researchers call it</h2>
-    <p>You have now seen each of these happen. The names let you look them up.</p>
+    <p>You have now seen most of these happen. The names let you look them up, and <a href="papers">nine of the papers have something to play with</a>.</p>
     <dl class="names">
       <dt>Exploration and exploitation</dt>
       <dd>Trying new things, or using what already works. Settling too early is good in the short run and harmful in the long run. <a href="https://psycnet.apa.org/record/1991-29026-001">March, 1991</a></dd>
@@ -150,7 +150,8 @@
       <p><i>T</i> is how restless it is. It shrinks each step, which is the settling. The two scores ask the same question of different squares:</p>
       <p class="math">recent = average of [guess is right] over the (s, a) that <b>π visits</b></p>
       <p class="math">whole world = average of [guess is right] over <b>every</b> (s, a)</p>
-      <p>They only agree if π keeps visiting everything. That is the whole story. It also applies when two methods agree with each other (Ξ = 0): if both only looked where π went, their agreement says nothing about the rest.</p>
+      <p>They only agree if π keeps visiting everything. That is the whole story. </p>
+      <p>It is also a warning about agreement. Write Ξ for the gap between two methods’ answers. When Ξ = 0 they agree, but <b>agreement is not proof</b>. If both only looked where π went, they can agree perfectly and both be wrong about everything else. That is the dot’s 100% score again.</p>
     </details>
   </section>
 

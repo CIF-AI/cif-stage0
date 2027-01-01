@@ -33,14 +33,20 @@ were wrong: see the follow-up.
   new. A parent who leads on a timetable makes the discoveries itself, and the child's own
   presses rarely teach it anything. Taste ends at +0.85 (fading) and +0.90 (steady),
   against +0.32 (none) and +0.39 (watchful).
-- The watchful parent did no measurable lasting harm compared with none (42.0 against
-  46.4, overlapping intervals), and its child knew far more while it was there (79.1
-  against 46.9).
+- The watchful parent's child knew far more while it was there (79 against 48) and a little
+  less afterwards (43.8 ±1.6 against 49.9 ±1.7 with 2,000 worlds). An earlier version of
+  this file said there was no measurable harm. 200 worlds were too few to see it.
 - If the child also learns habits from presses its parent chose, the picture shifts: fading
   then beats steady by 9.5 ±6.5, and watchful is best by far (80.2).
 - Not predicted: a child with sight only, the weak sense, did worse early (52.8 against
   70.1) and ended at 100% alone. Being wrong more often kept its own presses teaching it
   things. With taste fixed that advantage is gone.
+
+## Were 200 worlds enough?
+Rerun on 2,000 fresh worlds (50000-51999) in the corrected setup: every verdict above
+stands. Fading against steady is +1.2 ±0.5: real, but far under the 5 points predicted.
+200 was enough to judge a 5-point claim between the parents, and not enough to compare
+watchful with none, where children vary far more. Full table at the end.
 
 ## Limits
 - One toy world. The rule for how taste changes is an assumption, and it drives the result.
@@ -184,3 +190,59 @@ Paired differences in the exam, same worlds (points, 95% interval)
 | sight only, taste fixed for life, no parent | 47.8 | 71.5 | 13.4 | 27.5 ±2.4 | 100 | +1.00 | 0 |
 | sight only, steady | 52.5 | 99.4 | 100.0 | 98.6 ±1.1 | 99 | -0.44 | 50 |
 | sight only, taste fixed for life, steady | 52.0 | 98.1 | 84.9 | 20.6 ±0.9 | 100 | +1.00 | 50 |
+
+## Corrected worlds, 2,000 fresh worlds
+| Run | Step 500 | End age 1 | End age 2 | End age 3 (alone) | Recent score | Taste (+1 familiar, -1 new) | % led |
+|---|---|---|---|---|---|---|---|
+| main: no parent | 67.3 | 83.5 | 48.4 | 49.9 ±1.7 | 99 | +0.29 | 0 |
+| main: fading | 69.9 | 95.6 | 41.9 | 20.4 ±0.4 | 100 | +0.85 | 25 |
+| main: steady | 70.0 | 98.4 | 85.3 | 19.3 ±0.3 | 100 | +0.90 | 50 |
+| main: steady, same total help as fading | 69.0 | 93.9 | 56.7 | 20.5 ±0.5 | 100 | +0.75 | 25 |
+| main: watchful | 67.4 | 92.9 | 79.3 | 43.8 ±1.6 | 100 | +0.37 | 15 |
+| taste fixed for life: no parent | 67.3 | 70.6 | 19.5 | 19.7 ±0.4 | 100 | +1.00 | 0 |
+| taste fixed for life: fading | 69.9 | 95.1 | 41.7 | 19.7 ±0.3 | 100 | +1.00 | 25 |
+| taste fixed for life: steady | 70.0 | 98.3 | 84.9 | 19.2 ±0.3 | 100 | +1.00 | 50 |
+| taste fixed for life: steady, same total help as fading | 69.0 | 92.4 | 55.4 | 19.7 ±0.3 | 100 | +1.00 | 25 |
+| taste fixed for life: watchful | 67.5 | 90.1 | 74.0 | 19.8 ±0.3 | 100 | +1.00 | 23 |
+| also learns habits from led presses: no parent | 67.3 | 83.5 | 48.4 | 49.9 ±1.7 | 99 | +0.29 | 0 |
+| also learns habits from led presses: fading | 69.9 | 97.0 | 74.1 | 57.3 ±1.4 | 96 | +0.07 | 25 |
+| also learns habits from led presses: steady | 70.0 | 98.8 | 92.6 | 45.1 ±1.4 | 98 | +0.11 | 50 |
+| also learns habits from led presses: steady, same total help as fading | 68.9 | 96.3 | 94.1 | 57.7 ±1.4 | 97 | +0.02 | 25 |
+| also learns habits from led presses: watchful | 67.4 | 94.7 | 90.8 | 79.5 ±1.3 | 97 | -0.16 | 6 |
+| Stage 0 cooling: no parent | 66.2 | 63.2 | 19.3 | 20.1 ±0.4 | 100 | +0.94 | 0 |
+| Stage 0 cooling: fading | 69.7 | 89.3 | 43.8 | 20.3 ±0.4 | 100 | +0.97 | 25 |
+| Stage 0 cooling: steady | 69.9 | 96.1 | 86.5 | 19.1 ±0.3 | 100 | +0.97 | 50 |
+| Stage 0 cooling: steady, same total help as fading | 68.3 | 84.6 | 61.7 | 19.9 ±0.4 | 100 | +0.96 | 25 |
+| Stage 0 cooling: watchful | 66.7 | 86.1 | 80.5 | 19.9 ±0.4 | 100 | +0.94 | 26 |
+| habit 0.01: no parent | 67.3 | 71.7 | 19.9 | 19.5 ±0.4 | 100 | +0.86 | 0 |
+| habit 0.01: fading | 69.9 | 95.2 | 41.5 | 20.1 ±0.4 | 100 | +0.95 | 25 |
+| habit 0.01: steady | 70.0 | 98.3 | 85.1 | 19.0 ±0.3 | 100 | +0.97 | 50 |
+| habit 0.01: steady, same total help as fading | 69.0 | 92.8 | 56.0 | 19.8 ±0.3 | 100 | +0.93 | 25 |
+| habit 0.01: watchful | 67.4 | 90.4 | 73.7 | 19.9 ±0.4 | 100 | +0.87 | 23 |
+| habit 0.1: no parent | 67.3 | 95.2 | 88.8 | 91.7 ±1.1 | 100 | -0.58 | 0 |
+| habit 0.1: fading | 69.9 | 97.2 | 61.3 | 40.7 ±1.5 | 99 | +0.38 | 25 |
+| habit 0.1: steady | 70.0 | 98.8 | 89.1 | 24.7 ±0.9 | 100 | +0.61 | 50 |
+| habit 0.1: steady, same total help as fading | 68.9 | 97.1 | 82.5 | 58.9 ±1.7 | 99 | +0.07 | 25 |
+| habit 0.1: watchful | 67.5 | 96.6 | 93.6 | 88.9 ±1.2 | 100 | -0.52 | 4 |
+| habit 0.3: no parent | 67.5 | 97.1 | 97.0 | 97.7 ±0.6 | 100 | -0.85 | 0 |
+| habit 0.3: fading | 70.0 | 98.5 | 87.3 | 80.0 ±1.5 | 100 | -0.37 | 25 |
+| habit 0.3: steady | 70.0 | 99.2 | 95.5 | 62.4 ±1.7 | 99 | -0.06 | 50 |
+| habit 0.3: steady, same total help as fading | 69.0 | 98.4 | 95.8 | 89.5 ±1.1 | 99 | -0.57 | 25 |
+| habit 0.3: watchful | 67.6 | 97.5 | 98.5 | 98.0 ±0.5 | 100 | -0.85 | 2 |
+| senses: best first, sight grows (fading parent) | 69.9 | 95.6 | 41.9 | 20.4 ±0.4 | 100 | +0.85 | 25 |
+| senses: touch only | 69.7 | 67.3 | 54.3 | 20.7 ±0.4 | 93 | +0.95 | 25 |
+| senses: sight only | 52.5 | 99.0 | 99.7 | 100.0 ±0.0 | 100 | -0.60 | 25 |
+| senses: clear sight at birth | 95.2 | 100.0 | 40.2 | 19.5 ±0.4 | 100 | +0.80 | 25 |
+| old memories never weaken | 70.4 | 94.3 | 30.6 | 17.2 ±0.3 | 99 | +0.89 | 25 |
+
+Paired differences in the exam, same worlds (points, 95% interval)
+
+| Block | Fading - none, alone | Fading - steady, alone | Fading - same total steady, alone | Watchful - fading, alone | Steady - fading, end of age 2 |
+|---|---|---|---|---|---|
+| main | -29.4 ±1.8 | +1.2 ±0.5 | -0.1 ±0.6 | +23.3 ±1.6 | +43.4 ±0.5 |
+| taste fixed for life | -0.0 ±0.5 | +0.4 ±0.5 | -0.0 ±0.5 | +0.1 ±0.5 | +43.2 ±0.5 |
+| also learns habits from led presses | +7.5 ±2.1 | +12.2 ±1.9 | -0.3 ±1.9 | +22.2 ±1.8 | +18.4 ±1.1 |
+| Stage 0 cooling | +0.2 ±0.5 | +1.2 ±0.5 | +0.4 ±0.5 | -0.5 ±0.5 | +42.7 ±0.5 |
+| habit 0.01 | +0.6 ±0.5 | +1.1 ±0.5 | +0.3 ±0.5 | -0.2 ±0.5 | +43.6 ±0.5 |
+| habit 0.1 | -51.0 ±1.7 | +16.0 ±1.6 | -18.2 ±2.0 | +48.2 ±1.8 | +27.8 ±1.2 |
+| habit 0.3 | -17.7 ±1.6 | +17.6 ±2.1 | -9.6 ±1.8 | +18.0 ±1.6 | +8.2 ±1.0 |
