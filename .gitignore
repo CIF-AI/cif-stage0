@@ -3,3 +3,8 @@
 *.swo
 *~
 .DS_Store
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars

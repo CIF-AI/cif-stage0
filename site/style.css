@@ -1,0 +1,83 @@
+:root{color-scheme:dark;--bg:#060a13;--panel:#0a1020;--line:rgba(255,255,255,.1);--text:#f4f6fb;--soft:rgba(244,246,251,.72);--faint:rgba(244,246,251,.56);--gold:#bd8c12;--gold-ink:#e8c547;--blue:#4a9be0;--dark:#131b2c;--ease:cubic-bezier(.16,1,.3,1)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",sans-serif;-webkit-font-smoothing:antialiased}
+main{padding:0 20px}
+.bar{padding:20px clamp(20px,4vw,44px)}
+.bar a{display:inline-flex;gap:10px;align-items:center;color:var(--text);text-decoration:none;font-size:13px;font-weight:700;letter-spacing:3px;text-transform:uppercase}
+section{max-width:860px;margin:0 auto;padding:56px 0}
+section>p,section>h2,.bars,.names,details,#card,#race-after{max-width:680px}
+.intro{padding:72px 0 24px}
+h1{font-size:clamp(38px,7vw,62px);line-height:1.06;letter-spacing:-.03em;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(26px,4vw,34px);line-height:1.15;letter-spacing:-.02em;margin-bottom:14px;text-wrap:balance}
+h2::before{content:"";display:block;width:24px;height:1px;background:var(--gold-ink);margin-bottom:18px}
+h3{font-size:17px;margin:32px 0 10px}
+p{color:var(--soft);margin-bottom:16px;text-wrap:pretty}
+p strong,p b{color:var(--text)}
+.lead{font-size:20px;margin-top:20px;max-width:560px}
+.note{font-size:15px;color:var(--faint)}
+a{color:var(--gold-ink);text-underline-offset:3px}
+button{font:inherit;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:10px;padding:11px 18px;cursor:pointer;transition:border-color .2s,transform .2s var(--ease)}
+button:hover{border-color:rgba(232,197,71,.6)}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--gold-ink);outline-offset:3px;border-radius:4px}
+button:disabled{opacity:.5;cursor:default}
+.board svg{display:block;width:100%;height:auto}
+.w{fill:var(--dark);transition:fill .35s}
+.gold-b .w.on{fill:var(--gold)}.blue-b .w.on{fill:var(--blue)}
+.dot{fill:#fff;stroke:var(--bg);stroke-width:5;transition:transform .16s var(--ease)}
+.fast .dot,.fast .w{transition:none}
+.play{display:grid;grid-template-columns:minmax(0,340px) 1fr;gap:36px;align-items:center;margin-top:28px}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px;margin-bottom:20px}
+.pad button{width:52px;height:52px;padding:0;display:grid;place-items:center}
+.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}
+svg path{fill:none}
+.pad svg,.ico{width:22px;height:22px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.board svg path{fill:inherit}
+.board svg path.w{fill:var(--dark)}.gold-b svg path.w.on{fill:var(--gold)}.blue-b svg path.w.on{fill:var(--blue)}
+.count{font-size:20px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.choices{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.choices button[aria-pressed=true]{border-color:var(--gold-ink);font-weight:650}
+.race{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:36px}
+.race[hidden]{display:none}
+.racer h3{margin:0 0 14px;font-size:16px}
+.racer .board{max-width:300px}
+.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px}
+.key.gold{background:var(--gold)}.key.blue{background:var(--blue)}
+.racer dl{margin-top:16px;display:grid;grid-template-columns:1fr auto;max-width:300px;gap:4px 12px;font-size:15px}
+.racer dt{color:var(--soft)}dd{margin:0}
+.racer dd{font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
+.chart,#race-after{grid-column:1/-1;margin:0}
+#race-again{grid-column:1/-1;justify-self:start}
+figcaption{font-size:15px;color:var(--soft);margin-bottom:10px}
+.chart svg{width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.chart text{fill:var(--faint);font-size:13px}.chart text.end{fill:var(--text)}
+.grid{stroke:rgba(255,255,255,.08)}
+.ln{fill:none!important;stroke-width:2;stroke-linejoin:round}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:44px;margin-top:28px;align-items:start}
+.lab label{display:block;margin-bottom:24px;font-size:16px}
+.lab output{float:right;color:var(--soft);font-variant-numeric:tabular-nums}
+.lab input[type=range]{width:100%;margin-top:12px;accent-color:var(--gold-ink);height:24px}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--faint)}
+.check{display:flex!important;gap:12px;align-items:center;margin-bottom:12px!important;min-height:32px}
+.check input{width:20px;height:20px;accent-color:var(--gold-ink)}
+.row{margin-bottom:20px}
+.row .top{display:flex;justify-content:space-between;gap:16px;font-size:16px;margin-bottom:7px}
+.row .top b{font-variant-numeric:tabular-nums}
+.track{height:12px;background:rgba(255,255,255,.05);position:relative}
+.fill{height:100%;background:var(--gold);border-radius:0 4px 4px 0;transition:width .5s var(--ease)}
+.fill.blue{background:var(--blue)}.fill.base{background:#8a93a6}
+.row small{display:block;color:var(--faint);font-size:14.5px;margin-top:5px;line-height:1.5}
+.bars{margin:28px 0}
+.tasks{padding-left:22px;color:var(--soft)}.tasks li{margin-bottom:10px;padding-left:4px}
+.tasks li.done{color:var(--text)}.tasks li.done::marker{content:"✓  ";color:var(--gold-ink)}
+.tasks li span{display:block;color:var(--soft);font-size:15.5px}
+.names dt{font-weight:700;margin-top:24px}.names dd{color:var(--soft)}
+details{margin-top:36px;border-top:1px solid var(--line);padding-top:18px}
+summary{cursor:pointer;font-weight:650}details p:first-of-type{margin-top:14px}
+.math{font-family:ui-serif,Georgia,serif;font-size:18px;color:var(--text);padding-left:20px;overflow-wrap:anywhere}
+.recall{border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.q{font-size:22px;line-height:1.4;color:var(--text);font-weight:600;max-width:600px}
+.answer{border-left:1px solid var(--gold-ink);padding-left:18px;color:var(--text);margin:18px 0}
+footer{max-width:900px;margin:0 auto;padding:40px 20px 72px}footer p{font-size:15px;color:var(--faint)}
+@media(max-width:680px){section{padding:44px 0}.play,.lab{grid-template-columns:1fr;gap:24px}.play .board{max-width:320px}.race{gap:28px 14px}.racer h3{font-size:14.5px;min-height:44px}.racer dl{font-size:13.5px}.intro{padding-top:40px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

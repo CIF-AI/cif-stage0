@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The dot that stopped learning</title>
+<meta name="description" content="A small world you can play with, showing how a learner can be right every time and still know very little.">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><a href="https://thexi.dev"><img src="icon.svg" alt="" width="22" height="22"> CIF AI</a></header>
+<main>
+  <section class="intro">
+    <h1>The dot that stopped learning</h1>
+    <p class="lead">It was right every time. It knew three quarters of its world. This page lets you see how both can be true, in about five minutes.</p>
+  </section>
+
+  <div id="recall-top"></div>
+
+  <section aria-labelledby="h-play">
+    <h2 id="h-play">You are the dot</h2>
+    <p>You start knowing nothing. Press a button and see where it takes you. Each square has four wedges, one for each button. A wedge lights up once you know what that button does there.</p>
+    <div class="play">
+      <div id="play-board" class="board"></div>
+      <div class="play-side">
+        <div class="pad" role="group" aria-label="Move the dot">
+          <button data-b="0" aria-label="Up"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+          <button data-b="2" aria-label="Left"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+          <button data-b="1" aria-label="Down"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+          <button data-b="3" aria-label="Right"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        </div>
+        <p class="count"><b id="play-known">0</b> of 100 known</p>
+        <p id="play-note" class="note" aria-live="polite">Use the buttons, or the arrow keys while one is selected.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-race">
+    <h2 id="h-race">Two dots, one difference</h2>
+    <p>Both press at random for their first 100 steps. Then one starts to prefer buttons it has pressed often before. The other keeps pressing at random. After 5,000 steps, which will know more of the world?</p>
+    <div id="race-ask" class="choices" role="group" aria-label="Your prediction">
+      <button data-g="familiar">The one that prefers the familiar</button>
+      <button data-g="random">The random one</button>
+      <button data-g="same">About the same</button>
+    </div>
+    <div id="race" class="race" hidden>
+      <div class="racer"><h3><i class="key gold"></i>Prefers the familiar</h3><div id="race-a" class="board"></div><dl id="stat-a"></dl></div>
+      <div class="racer"><h3><i class="key blue"></i>Presses at random</h3><div id="race-b" class="board"></div><dl id="stat-b"></dl></div>
+      <figure class="chart"><figcaption>How much of the world each one knows</figcaption><div id="race-chart"></div></figure>
+      <div id="race-after" aria-live="polite"></div>
+      <button id="race-again" class="quiet" hidden>Run it again in a new world</button>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-lab">
+    <h2 id="h-lab">Break it, then fix it</h2>
+    <p>Change one thing at a time. Each result is the average of 20 new worlds. Say what you expect before you move anything.</p>
+    <div class="lab">
+      <form id="lab-form">
+        <label>What it prefers <output id="o-pull"></output>
+          <input type="range" name="pull" min="-1" max="1" step="0.1" value="1">
+          <span class="ends"><span>The new</span><span>The familiar</span></span></label>
+        <label>Buttons that misfire <output id="o-misfire"></output>
+          <input type="range" name="misfire" min="0" max="0.5" step="0.1" value="0"></label>
+        <label class="check"><input type="checkbox" name="settles" checked> It settles into its habits over time</label>
+        <label class="check"><input type="checkbox" name="big"> Bigger world (8 by 8)</label>
+      </form>
+      <div id="lab-out" aria-live="polite"></div>
+    </div>
+    <h3>Three things to try</h3>
+    <ol id="tasks" class="tasks">
+      <li data-t="a">Get it to know everything while it still fully prefers the familiar.</li>
+      <li data-t="b">Widen the gap between the two scores to more than 40 points.</li>
+      <li data-t="c">See whether accidents rescue it: keep its full preference, and misfire half its buttons.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="h-abilities">
+    <h2 id="h-abilities">What does a learner need to start with?</h2>
+    <p>That was the original question. The first version said five abilities were enough, and never tested removing one. So we removed them. The complete learner knows 77% of its world.</p>
+    <div id="abilities" class="bars"></div>
+    <p>The last one is the discovery. The learner does better without its love of the familiar.</p>
+    <p class="note">Averages of 40 worlds. The stand-ins for two abilities replace parts that were planned but never built.</p>
+  </section>
+
+  <section aria-labelledby="h-net">
+    <h2 id="h-net">The prediction that failed</h2>
+    <p>Was this only a quirk of one simple program? We swapped its memory for a small neural network. Before running it, we wrote down that loving the familiar would cost at least 10 points. It cost 8.8. <strong>By our own rule, we were wrong about how big the effect is.</strong></p>
+    <div id="network" class="bars"></div>
+    <p>So the honest claim is smaller. A dot that prefers the familiar and settles lost something in every version. It costs little if you can apply old lessons to new places. It costs nearly everything if you never revisit what you once learned.</p>
+  </section>
+
+  <section aria-labelledby="h-names">
+    <h2 id="h-names">What researchers call it</h2>
+    <p>You have now seen each of these happen. The names let you look them up.</p>
+    <dl class="names">
+      <dt>Exploration and exploitation</dt>
+      <dd>Trying new things, or using what already works. Settling too early is good in the short run and harmful in the long run. <a href="https://psycnet.apa.org/record/1991-29026-001">March, 1991</a></dd>
+      <dt>The hot stove effect</dt>
+      <dd>What you avoid, you stop learning about, so a wrong belief about it never gets corrected. This is the closest match to our dot. <a href="https://pubsonline.informs.org/doi/10.1287/orsc.12.5.523.10092">Denrell and March, 2001</a></dd>
+      <dt>The dark room problem</dt>
+      <dd>If a mind only wants to avoid surprise, why not sit in a dark room forever? <a href="https://www.frontiersin.org/articles/10.3389/fpsyg.2012.00130/pdf">Friston, Thornton and Clark, 2012</a></dd>
+      <dt>Persistence of excitation</dt>
+      <dd>The engineer’s version. To learn how a system works, you must keep pushing it in every direction. Small errors alone don’t prove your model is right. <a href="https://arxiv.org/pdf/2408.01731">A recent example</a></dd>
+      <dt>Learning progress</dt>
+      <dd>A better thing to seek than the familiar or the new: whatever you are currently getting better at. <a href="https://infoscience.epfl.ch/record/115468/files/oudeyer-kaplan-hafner-ieeetec07.pdf">Oudeyer, Kaplan and Hafner, 2007</a></dd>
+      <dt>The noisy TV problem</dt>
+      <dd>A learner that loves surprise can get stuck watching static. We predicted this would hurt our network. It was drawn to the static, but still learned the rest. <a href="https://arxiv.org/abs/1808.04355">Burda and others, 2018</a></dd>
+      <dt>Catastrophic forgetting</dt>
+      <dd>Networks that learn one thing after another can lose the earlier things. It is the likely reason for the 17% above. <a href="https://www.cell.com/trends/cognitive-sciences/abstract/S1364-6613(99)01294-2">French, 1999</a></dd>
+    </dl>
+    <details>
+      <summary>The same idea in symbols</summary>
+      <p>Let <i>s</i> be a square, <i>a</i> a button, and <i>n(s,a)</i> how often it was pressed there. After its first 100 steps, the dot picks a button with probability</p>
+      <p class="math">π(a | s) ∝ exp( ln(n(s,a) + 1) / T )</p>
+      <p><i>T</i> is how restless it is. It shrinks each step, which is the settling. The two scores ask the same question of different squares:</p>
+      <p class="math">recent = average of [guess is right] over the (s, a) that <b>π visits</b></p>
+      <p class="math">whole world = average of [guess is right] over <b>every</b> (s, a)</p>
+      <p>They only agree if π keeps visiting everything. That is the whole story. It also applies when two methods agree with each other (Ξ = 0): if both only looked where π went, their agreement says nothing about the rest.</p>
+    </details>
+  </section>
+
+  <div id="recall-bottom"></div>
+</main>
+<footer>
+  <p>Made by CIF AI. <a href="https://github.com/achillesheel02/cif-stage0/tree/audit/falsification/audit">Read the full audit and the code</a>. Your recall answers are kept in this browser only.</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
