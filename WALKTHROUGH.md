@@ -870,4 +870,4 @@ Each stage removes one constraint from the environment and asks: what breaks in 
 
 *Authors: Barak Achillah Asidi and Claude Pro Max (B)*
 *First run: 7 May 2026*
-*Repository: [github.com/achillesheel02/cif-stage0](https://github.com/achillesheel02/cif-stage0)*
+*Repository: [github.com/CIF-AI/cif-stage0](https://github.com/CIF-AI/cif-stage0)*

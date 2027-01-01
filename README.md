@@ -33,7 +33,7 @@ Some questions nobody here has answered:
 These are toy worlds. They say nothing about how to raise real children, and the main ideas were known before us. The write-up names the earlier work.
 
 ## Reuse
-Code: [MIT](LICENSE). Writing: [CC BY 4.0](LICENSE-WRITING.md). Use either, with credit. If you run an experiment, [open an issue](https://github.com/achillesheel02/cif-stage0/issues) and tell us what you predicted and what happened.
+Code: [MIT](LICENSE). Writing: [CC BY 4.0](LICENSE-WRITING.md). Use either, with credit. If you run an experiment, [open an issue](https://github.com/CIF-AI/cif-stage0/issues) and tell us what you predicted and what happened.
 
 ## Older files
 `RESEARCH.md` and `paper/bootstrap.*` are earlier records. Several claims in them did not survive testing.

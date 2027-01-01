@@ -1539,7 +1539,7 @@ The most important finding: **knowing HOW to repair a model is not the same as k
 
 ```bash
 # Clone and build
-git clone https://github.com/achillesheel02/cif-stage0.git
+git clone https://github.com/CIF-AI/cif-stage0.git
 cd cif-stage0
 cargo build --release
 
