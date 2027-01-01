@@ -381,6 +381,14 @@ impl Metrics {
             "Final Path A accuracy: {:.3}",
             agent.path_a_accuracy()
         );
+        println!("Recent accuracy:       {:.3} (last {} steps, any action)",
+            agent.recent_accuracy(), agent.config.accuracy_window);
+        if !agent.config.goal_enabled && !agent.config.drift_enabled
+            && agent.config.other_policy == OtherPolicy::None
+        {
+            println!("Exam score:            {:.3} (every square x every action)",
+                crate::exam::exam(agent.config.world_size, |a, s| agent.predict_path_a(a, s)));
+        }
         println!(
             "Final Path B accuracy: {:.3}",
             agent.path_b_accuracy()

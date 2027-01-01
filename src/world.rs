@@ -36,6 +36,9 @@ pub struct MicroWorld {
     total_goal_steps: u64,
     optimal_distance_at_spawn: usize,
     total_optimal_distance: u64,
+    /// Count a goal touched before drift pushes the marker off it. Default true;
+    /// false reproduces the numbers in RESEARCH.md.
+    count_pass_through: bool,
 }
 
 impl MicroWorld {
@@ -70,6 +73,7 @@ impl MicroWorld {
             total_goal_steps: 0,
             optimal_distance_at_spawn: 0,
             total_optimal_distance: 0,
+            count_pass_through: true,
         }
     }
 
@@ -98,6 +102,14 @@ impl MicroWorld {
         world.goal_rng = StdRng::seed_from_u64(goal_seed);
         world.spawn_goal();
         world
+    }
+
+    pub fn set_count_pass_through(&mut self, on: bool) {
+        self.count_pass_through = on;
+    }
+
+    fn on_goal(&self) -> bool {
+        Some(self.marker_row) == self.goal_row && Some(self.marker_col) == self.goal_col
     }
 
     /// Spawn a goal at a random position not occupied by the agent or other.
@@ -190,6 +202,7 @@ impl MicroWorld {
         };
 
         self.apply_movement(executed);
+        let touched = self.count_pass_through && self.on_goal();
 
         if self.drift_enabled {
             self.apply_movement(self.drift_direction());
@@ -204,7 +217,7 @@ impl MicroWorld {
         // Goal tracking
         if self.goal_row.is_some() {
             self.steps_since_goal += 1;
-            if Some(self.marker_row) == self.goal_row && Some(self.marker_col) == self.goal_col {
+            if touched || self.on_goal() {
                 self.goals_reached += 1;
                 self.total_goal_steps += self.steps_since_goal;
                 self.total_optimal_distance += self.optimal_distance_at_spawn as u64;
@@ -594,5 +607,18 @@ mod tests {
         let grid = w.observe();
         // A's marker should be visible at A's position
         assert_eq!(grid.get(w.marker_pos().0, w.marker_pos().1), Some(1));
+    }
+
+    #[test]
+    fn test_goal_touched_before_drift_counts() {
+        // UP onto the goal, then drift pushes RIGHT off it.
+        for (on, expected) in [(true, 1), (false, 0)] {
+            let mut w = MicroWorld::with_goal(5, 0.0, 42, true, 10, OtherPolicy::None, 137, 5, 271);
+            w.set_count_pass_through(on);
+            w.goal_row = Some(1);
+            w.goal_col = Some(2);
+            w.apply(ACTION_UP);
+            assert_eq!(w.goals_reached(), expected);
+        }
     }
 }

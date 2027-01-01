@@ -1,5 +1,6 @@
 pub mod agent;
 pub mod config;
+pub mod exam;
 pub mod grid;
 pub mod memory;
 pub mod metrics;

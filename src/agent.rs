@@ -44,6 +44,9 @@ pub struct Stage0Agent {
     path_t_hits: Vec<VecDeque<bool>>,
     /// Per-action rolling accuracy for Path A (memory-based).
     path_a_hits: Vec<VecDeque<bool>>,
+    /// Path A hits over the last N steps, whatever the action. The per-action windows
+    /// above keep old results for actions the agent has stopped using.
+    recent_a_hits: VecDeque<bool>,
     /// Per-action rolling accuracy for Path B (frequency-based).
     path_b_hits: Vec<VecDeque<bool>>,
     /// Per-action total selections (for entropy calculation).
@@ -109,6 +112,7 @@ impl Stage0Agent {
             path_r_hits: (0..n).map(|_| VecDeque::with_capacity(window)).collect(),
             path_t_hits: (0..n).map(|_| VecDeque::with_capacity(window)).collect(),
             path_a_hits: (0..n).map(|_| VecDeque::with_capacity(window)).collect(),
+            recent_a_hits: VecDeque::with_capacity(window),
             path_b_hits: (0..n).map(|_| VecDeque::with_capacity(window)).collect(),
             action_counts: vec![0; n],
             other_observations: Vec::new(),
@@ -262,6 +266,11 @@ impl Stage0Agent {
             hits_s.push_back(hit_s);
         }
 
+        if self.recent_a_hits.len() >= self.config.accuracy_window {
+            self.recent_a_hits.pop_front();
+        }
+        self.recent_a_hits.push_back(path_a_hit);
+
         // Best-path rolling accuracy (not per-action)
         {
             let window = self.config.accuracy_window;
@@ -305,6 +314,14 @@ impl Stage0Agent {
         } else {
             hits as f64 / total as f64
         }
+    }
+
+    /// Path A accuracy over the last N steps, regardless of action.
+    pub fn recent_accuracy(&self) -> f64 {
+        if self.recent_a_hits.is_empty() {
+            return 0.0;
+        }
+        self.recent_a_hits.iter().filter(|&&b| b).count() as f64 / self.recent_a_hits.len() as f64
     }
 
     /// Overall Path B accuracy (across all actions, rolling window).

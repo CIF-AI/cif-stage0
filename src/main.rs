@@ -89,6 +89,9 @@ fn main() {
             config.other_policy, config.other_seed, config.patrol_period,
         )
     };
+    if std::env::args().any(|a| a == "--legacy-goals") {
+        world.set_count_pass_through(false);
+    }
     let mut agent = Stage0Agent::new(config.clone());
     let mut metrics = Metrics::new();
     let mut history: VecDeque<(u8, Grid)> = VecDeque::new();
@@ -405,6 +408,7 @@ fn parse_args() -> M0Config {
                 config.goal_enabled = true;      // adaptive implies goal
                 config.rules_enabled = true;     // adaptive implies rules
             }
+            "--legacy-goals" => {} // read in main()
             "--help" | "-h" => {
                 println!("Usage: cif-stage0 [OPTIONS]");
                 println!();
@@ -438,6 +442,7 @@ fn parse_args() -> M0Config {
                 println!("  --recency-window N  Recency buffer size (default: 40)");
                 println!("  --confidence-gate F Minimum model accuracy to use planner (default: 0.8)");
                 println!("  --calibrate       Enable active calibration probes (Stage 8, implies --adaptive)");
+                println!("  --legacy-goals    Only count goals held after drift (reproduces RESEARCH.md)");
                 std::process::exit(0);
             }
             _ => {}
