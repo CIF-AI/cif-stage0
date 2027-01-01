@@ -15,7 +15,6 @@ dependencies = [
  "rand",
  "serde",
  "serde_json",
- "strand-core",
 ]
 
 [[package]]
@@ -145,14 +144,6 @@ dependencies = [
  "serde",
  "serde_core",
  "zmij",
-]
-
-[[package]]
-name = "strand-core"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
 ]
 
 [[package]]

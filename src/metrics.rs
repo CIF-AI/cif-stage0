@@ -6,7 +6,6 @@
 use crate::agent::Stage0Agent;
 use crate::other::OtherPolicy;
 use crate::world::MicroWorld;
-use strand_core::{Config, StrandMatrix};
 
 /// A single metrics snapshot.
 #[derive(Debug, Clone)]
@@ -311,30 +310,19 @@ impl Metrics {
             return;
         }
 
-        let position_labels: Vec<String> = ["up", "down", "left", "right"]
-            .iter()
-            .take(n_actions)
-            .map(|s| s.to_string())
-            .collect();
-
-        let config = Config {
-            tolerance: 0.05,
-            near_tolerance: 0.20,
-            position_labels,
-            layer_labels: vec!["accuracy".to_string()],
-        };
-
-        let matrix = StrandMatrix::from_paths(&acc_a, &acc_b, n_actions, 1, config);
-        let frob = strand_core::frobenius(&matrix);
-        let gap = strand_core::classify_gaps(&matrix);
+        // Plain arithmetic: how far apart the two predictors' accuracies are, per action.
+        const CLOSE: f64 = 0.05;
+        let gaps: Vec<f64> = acc_a.iter().zip(&acc_b).map(|(a, b)| a - b).collect();
+        let close = gaps.iter().filter(|g| g.abs() <= CLOSE).count();
+        let rms = (gaps.iter().map(|g| g * g).sum::<f64>() / n_actions as f64).sqrt();
 
         let checkpoint = StrandCheckpoint {
             episode,
-            frobenius: frob.normalised_applicable,
-            converged_count: frob.converged_count,
-            applicable_cells: frob.applicable_cells,
-            gap_class: gap.label().to_string(),
-            glyph_string: matrix.render().trim().to_string(),
+            frobenius: rms,
+            converged_count: close,
+            applicable_cells: n_actions,
+            gap_class: if close == n_actions { "agree".into() } else { format!("{} differ", n_actions - close) },
+            glyph_string: gaps.iter().map(|g| if g.abs() <= CLOSE { "=" } else if *g > 0.0 { ">" } else { "<" }).collect::<Vec<_>>().join(" "),
         };
 
         self.strand_checkpoints.push(checkpoint);

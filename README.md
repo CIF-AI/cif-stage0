@@ -1,0 +1,35 @@
+# The dot that stopped learning
+
+A tiny learner that was right every time and knew only three quarters of its world.
+
+- **Play with it:** https://learning.thexi.dev
+- **Read the write-up:** [paper/stopped-learning.pdf](paper/stopped-learning.pdf)
+- **See what we got wrong:** [audit/AUDIT.md](audit/AUDIT.md) and [audit/results-parent.md](audit/results-parent.md)
+
+## Run it
+You need [Rust](https://rustup.rs). No data, GPU or accounts.
+
+    cargo test --release
+    cargo run --release --example falsify                        # remove one ability at a time
+    cargo run --release --example neural -- main                 # the same idea in a small neural network
+    cargo run --release --example parent -- main                 # a growing dot with a parent
+    cargo run --release --example parent -- corrected 50000 2000 # the numbers in the write-up, about 2 minutes
+
+## Try your own experiment
+1. **Ask one question you could be wrong about.** "What happens if the dot gets bored?" works. "Is curiosity good?" is too vague.
+2. **Write your prediction first, with a number.** Say what result would prove you wrong. Save it, or commit it, before you run anything. [Ours](audit/PREDICTIONS-PARENT.md) failed, and that taught us the most.
+3. **Change one thing.** Start from `examples/parent.rs`: its `Setup` holds every choice in one place.
+4. **Score everything, not only what the dot chose to do.** That mistake is what this project is about.
+5. **Repeat it in many worlds.** 200 is a fair start. If the uncertainty (±) is wider than the difference you care about, run more.
+6. **When a result surprises you, suspect your own code first.** We found a flaw that way.
+
+Some questions nobody here has answered:
+- What if the dot seeks what it is *getting better at*, instead of the familiar or the new?
+- Does a child with only its weaker sense really end up more curious? We saw it once, by accident.
+- What if two dots can copy each other?
+- What if the parent is sometimes wrong?
+
+## What not to conclude
+These are toy worlds. They say nothing about how to raise real children, and the main ideas were known before us. The write-up names the earlier work.
+
+`RESEARCH.md` and `paper/bootstrap.*` are earlier records. Several claims in them did not survive testing.

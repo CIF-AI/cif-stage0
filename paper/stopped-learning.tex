@@ -1,0 +1,242 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,enumitem,caption,pgfplots}
+\usepackage{hyperref}
+\pgfplotsset{compat=1.17}
+\definecolor{fam}{HTML}{B23A1C}
+\definecolor{rnd}{HTML}{2A5F9E}
+\definecolor{mid}{HTML}{6F776F}
+\hypersetup{colorlinks=true,linkcolor=rnd,citecolor=rnd,urlcolor=rnd}
+\newcommand{\pp}{\,points}
+
+\title{Right Every Time, Wrong About the World:\\ How a Learner That Picks Its Own Test Stops Learning}
+\author{Barak Achillah Asidi\\ CIF AI, Nairobi, Kenya}
+\date{Working draft, January 2027}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A learner that chooses its own actions also chooses the data it is scored on. We study a small case where this goes wrong in plain sight. An agent in a $5\times5$ grid learns what four buttons do on each square. It prefers buttons it has pressed often, and it settles into its habits over time. Its recent predictions are right 100\% of the time, yet it knows 77\% of its world (40 seeds). An agent pressing at random knows 100\%. Neither the preference nor the settling causes this alone. In an $8\times8$ world the learner knows 48\% and still scores 100\% on its own recent choices.
+
+We then tried to break the finding, committing predictions before each run. In a small neural network the cost fell to 8.8\pp, below the 10 we had required, so our main prediction failed. Without replay of old experience the same network ended at 17\% while 99.6\% of its recent predictions were right. In a third experiment a ``parent'' chose some of the learner's actions and then left. We predicted that gradually fading help would leave the best independent learner. That failed too: in our setting help on a timetable, fading or not, left learners near 20\%, against 50\% with no help, because the parent made the discoveries that would have made the learner curious. The ideas behind these effects are known. Our contribution is a small, reproducible demonstration, a record of which predictions failed, and a correction of our own earlier claims.
+\end{abstract}
+
+\section{Introduction}
+What does a learner need to begin with? An earlier version of this project answered with a list of five built-in abilities, and reported that an agent equipped with them reached 91.7\% accuracy. No ability had been removed to see whether it was needed. When we removed them one at a time, one turned out to be harmful: a drive towards predictable outcomes. Without it, the agent learned more.
+
+The harm had gone unseen because of how the agent was scored. Accuracy was measured on the actions the agent chose, and it chose what it already knew. This paper is about that gap between \emph{recent score}, which covers what a learner chooses to do, and an \emph{exam}, which covers everything it could do.
+
+We make three contributions:
+\begin{enumerate}[nosep]
+  \item A minimal demonstration that preferring the familiar \emph{and} settling can halt learning while the learner's own score is perfect (Section~\ref{sec:one}).
+  \item Two attempts to break or extend it, with predictions committed to version control first. The main prediction failed in both (Sections~\ref{sec:two} and~\ref{sec:three}).
+  \item A correction of the claims in our May 2026 draft (Section~\ref{sec:corrections}).
+\end{enumerate}
+
+\section{Related work}
+We do not claim a new mechanism. March~\cite{march1991} described how systems that exploit what they know at the expense of exploring become trapped. Denrell and March~\cite{denrell2001} showed that a learner who avoids what went badly stops collecting the evidence that could correct it, the \emph{hot stove effect}. This is the closest account of our agent. The \emph{dark room problem}~\cite{friston2012} asks why an agent that minimises surprise does not simply stay where nothing happens.
+
+Several proposals address what a learner should seek instead. Schmidhuber~\cite{schmidhuber1991} and Oudeyer et al.~\cite{oudeyer2007} reward improvement in prediction, not low or high error. Seeking prediction error itself can trap an agent at a source of noise~\cite{burda2018}. Forgetting under sequential training is well documented in neural networks~\cite{mccloskey1989,french1999}.
+
+Our third experiment touches on work about help. Wood et al.~\cite{wood1976} described how a tutor supports a child in a task beyond the child's unassisted reach. Bonawitz et al.~\cite{bonawitz2011} found that directly teaching preschoolers one function of a toy reduced their discovery of its others. Ostrovski et al.~\cite{ostrovski2021}, after Held and Hein~\cite{held1963}, showed that an agent trained on another's experience can perform far worse than the one that generated it.
+
+\section{Setup}
+\textbf{World.} A marker moves on an $n\times n$ grid. Four actions move it one square, and walls stop it. There is no reward.
+
+\textbf{Learner.} The agent stores what followed each action in each state and predicts the most common outcome. After 100 random steps it chooses action $a$ in state $s$ with probability
+\begin{equation}
+  \pi(a\mid s)\;\propto\;\exp\!\left(\frac{(1-2c)\,\ln\bigl(n(s,a)+1\bigr)}{T}\right),
+\end{equation}
+where $n(s,a)$ counts earlier tries and $c$ is a curiosity weight. At $c=0$ it prefers the familiar, at $c=0.5$ it has no preference, and at $c=1$ it prefers the new. The temperature $T$ starts at 2 and is multiplied by 0.995 each step down to 0.01. We call this settling. Runs last 5{,}000 steps.
+
+\textbf{Two scores.} The recent score is the share of correct predictions over the agent's latest choices. The exam asks for a prediction for every state and action, and scores them all equally:
+\begin{equation}
+  \text{exam}=\frac{1}{4n^2}\sum_{s,a}\mathbf{1}\bigl[\hat{s}'(s,a)=s'(s,a)\bigr].
+\end{equation}
+The two agree only if $\pi$ keeps visiting everything.
+
+\textbf{Predictions.} Each set of predictions, with the result that would prove it wrong, was committed before its runs (Appendix~\ref{app:pred}). Intervals are 95\% normal approximations over seeds.
+
+\section{Experiment 1: a perfect score in a shrinking world}
+\label{sec:one}
+Table~\ref{tab:one} gives the main result. The familiar-seeking agent is always right about what it does and ignorant of a quarter of its world. Removing either ingredient restores learning. Random noise in the actions does not rescue it: with half of all actions replaced at random, the exam is 68.3\%.
+
+\begin{table}[h]
+\centering\small
+\caption{Recent score and exam, 40 seeds.}
+\label{tab:one}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Learner & Recent score \% & Exam \% \\
+\midrule
+Prefers the familiar, settles & 100.0 & $76.9\pm2.5$ \\
+Prefers the familiar, never settles & 100.0 & $100.0$ \\
+No preference & 100.0 & $100.0$ \\
+Prefers the familiar, settles, $8\times8$ world & 100.0 & $48.0\pm2.0$ \\
+Prefers the new, settles, $8\times8$ world & 100.0 & $100.0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The effect is graded (Figure~\ref{fig:sweep}). The exam rises with curiosity until the preference for the familiar is gone, while the recent score reads 100\% throughout. The agent's own score cannot tell these cases apart.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.78\linewidth,height=5.6cm,xlabel={Curiosity weight $c$},ylabel={\%},xmin=0,xmax=1,ymin=60,ymax=104,axis lines=left,legend style={draw=none,at={(0.97,0.08)},anchor=south east},legend cell align=left]
+\addplot[mid,dashed,thick] coordinates {(0,100)(1,100)};
+\addlegendentry{Recent score}
+\addplot[fam,thick,mark=*,mark size=1.8pt,error bars/.cd,y dir=both,y explicit] coordinates {(0,76.9)+-(0,2.5) (0.1,81.4)+-(0,1.8) (0.25,88.2)+-(0,1.3) (0.4,95.1)+-(0,1.0) (0.45,98.3)+-(0,0.4) (0.5,100) (0.55,100) (0.6,100) (0.75,100) (1,100)};
+\addlegendentry{Exam}
+\end{axis}
+\end{tikzpicture}
+\caption{The learner's own score hides the cost of preferring the familiar. 40 seeds per point, $5\times5$ world.}
+\label{fig:sweep}
+\end{figure}
+
+\textbf{Which abilities were needed?} Without the ability to tell squares apart, the exam falls to 6.5\%. With no storage it is 0, which is true by definition. Removing the nearest-match fallback changes nothing. Two of the five abilities were never implemented as described, so we tested stand-ins: predicting the latest outcome instead of the most common one costs 11.0\pp{} under 20\% noise, and failing to ignore a second moving object costs 32.3\pp{} at 1{,}000 steps.
+
+\section{Experiment 2: is it only a property of a table?}
+\label{sec:two}
+We replaced the table with a network of 32 hidden units trained by Adam, and replaced familiarity with the network's own certainty (low output entropy). The learning rate was chosen on random-action runs only. At each step the network also replays eight past experiences, unless stated.
+
+\begin{table}[h]
+\centering\small
+\caption{Neural learner, 40 seeds. ``Separate squares'' gives each square its own input. ``Row and column'' lets the network carry lessons to new squares.}
+\label{tab:two}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Input & Learner & Recent \% & Exam \% \\
+\midrule
+Separate squares & Random & 100.0 & $100.0$ \\
+Separate squares & Seeks certainty & 100.0 & $91.2\pm1.6$ \\
+Separate squares & Seeks certainty, no replay & 99.6 & $17.0\pm1.4$ \\
+Separate squares & Random, no replay & 100.0 & $100.0$ \\
+Row and column & Seeks certainty & 100.0 & $98.6\pm1.1$ \\
+Row and column & Seeks certainty, no replay & 99.9 & $26.2\pm1.8$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{The main prediction failed.} We required a gap of at least 10\pp{} and found 8.8. By our own rule, the effect at its original size belongs to the table. Two other predictions failed: the recent score did not exceed the exam by 15\pp, and a learner seeking uncertainty was not harmed by a row of random outcomes. It spent 58\% of its late steps there and still reached 99.9\%.
+
+What survives is conditional. The cost is small when the learner can generalise or revisit old experience. Without replay it is severe: the learner overwrites what it no longer visits, and its recent score stays at 99.6\%. We predicted the direction of that result, not its size.
+
+\section{Experiment 3: what does help leave behind?}
+\label{sec:three}
+This experiment came from a conversation with a specialist in newborn care. They described leading with the strongest senses while the weaker ones develop, early abilities that do not suit a later age, and a parent who changes tactics around the child's limits.
+
+\textbf{World.} An $8\times8$ grid with three ages of 3{,}000 steps. At each new age the actions change meaning, and a new 30\% of squares behave oddly.
+
+\textbf{Child.} Touch reports only adjacent walls and is always right. Sight identifies the square but is wrong 80\% of the time at first, clearing by the end of the first age. The child predicts with whichever has been more reliable lately. It starts out preferring the familiar. Its preference $\theta\in[-1,1]$ then changes with experience:
+\begin{equation}
+  \theta \leftarrow \theta + \eta\,(r-\bar r)\Bigl(f_a-\textstyle\sum_b\pi_b f_b\Bigr),\qquad f_b=\ln(n_b+1),
+\end{equation}
+where $r=1$ if the press turned a wrong prediction into a right one, and $\bar r$ is its running average. Only presses the child chose itself update $\theta$. \emph{This rule is an assumption, and the results depend on it.} The child settles more slowly than in Experiment 1, reaching its floor as the parent leaves.
+
+\textbf{Parent.} The parent picks the least-tried action on the current square, and always leaves after the second age. \emph{Steady} leads half of all presses. \emph{Fading} starts at half and declines to none. \emph{Watchful} leads half, but only while the child's last 100 presses covered fewer than 50 distinct choices. The exam comes at the end of the third age. The rate $\eta=0.03$ was chosen using children without a parent.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,width=0.9\linewidth,height=6.4cm,bar width=24pt,ymin=0,ymax=105,ylabel={Exam \%},symbolic x coords={None,Watchful,Fading,Steady},xtick=data,axis lines=left,enlarge x limits=0.18,nodes near coords,every node near coord/.append style={font=\footnotesize},legend style={draw=none,at={(0.5,1.14)},anchor=north,legend columns=2,/tikz/every even column/.append style={column sep=12pt}}]
+\addplot[fill=mid,draw=none] coordinates {(None,48.4)(Watchful,79.3)(Fading,41.9)(Steady,85.3)};
+\addplot[fill=fam,draw=none] coordinates {(None,49.9)(Watchful,43.8)(Fading,20.4)(Steady,19.3)};
+\legend{Just before the parent leaves,Alone in a new world}
+\end{axis}
+\end{tikzpicture}
+\caption{What children know with and without their parent. 2{,}000 worlds. Intervals for the second bars are $\pm1.7$, $\pm1.6$, $\pm0.4$ and $\pm0.3$.}
+\label{fig:parent}
+\end{figure}
+
+\textbf{The main prediction failed again.} We predicted that fading would beat steady help by at least 5\pp{} once the child was alone. The difference was $+1.2\pm0.5$. We also predicted that fading would beat no parent by 10. It lost by $29.4\pm1.8$.
+
+Steady help looked best while it lasted (85.3\%) and left almost nothing. The reason appears when $\theta$ is fixed: every kind of parent then leaves the child between 19.2\% and 19.8\%. What outlasts the parent here is only the child's preference. A parent who leads on a timetable makes the discoveries first, so the child's own choices rarely teach it anything and it goes on preferring the familiar (mean $\theta$ of $+0.85$ and $+0.90$, against $+0.29$ with no parent). Watchful help costs the child $6.1$\pp{} afterwards, against $30.9$ more while the parent is present.
+
+\textbf{How much depends on our assumption?} A great deal. At $\eta=0.01$, or with the faster settling of Experiment 1, the kind of parent makes almost no lasting difference. At $\eta=0.1$ and $0.3$, fading does beat steady, by $16.0\pm1.6$ and $17.6\pm2.1$. If led presses also shape $\theta$, fading beats steady by $12.2\pm1.9$ and watchful help is best, at 79.5\%.
+
+\textbf{An unplanned observation.} Under the fading parent, a child with sight only, the weaker sense, did worse early (52.5\% against 69.9\% at step 500) and ended at 100\%. Its frequent early errors kept its own choices informative. We did not predict this, and report it only as something to test.
+
+\textbf{A flaw we found.} In the worlds of the committed run, the third age could match the first. A stuck child then scored well by luck, which favoured children without a parent. We found this while asking why parents did harm even when $\theta$ was fixed. The numbers above come from corrected worlds, where all three ages differ, and from seeds not used before. No verdict changed. We also first reported, from 200 worlds, that watchful help had no measurable lasting cost. With 2{,}000 worlds it does.
+
+\section{Corrections to our earlier draft}
+\label{sec:corrections}
+The May 2026 draft is kept in the repository. These claims should not be relied on:
+\begin{itemize}[nosep]
+  \item \textbf{91.7\% accuracy.} Results were stored per action, so old ones were kept for actions no longer used. The exam score for the same run is 72\%.
+  \item \textbf{Five sufficient preconditions.} One is harmful, and two were never implemented as described. We do not know a minimal set.
+  \item \textbf{Memory matters more under noise.} This came from the agent being stuck when there was no noise. With random actions the advantage shrinks as noise grows.
+  \item \textbf{A 73.6\% collapse caused by another agent.} That score also required guessing the other agent's random move. On the exam the loss is 27\pp.
+  \item \textbf{Goals under drift.} Goals touched before drift moved the agent were not counted. In one seed the greedy agent reached 432, not 10, and the planner 7, not 3.
+\end{itemize}
+We have not re-examined the earlier draft's language about theory of mind, self-awareness and metacognition, and make no such claims here. Some of its planning runs also vary between identical commands because ties are broken in an unstable order.
+
+\section{Limitations}
+These are toy worlds with few states and simple physics. Evaluating every state and action equally is possible only because the worlds are small. In larger ones an exam needs a sampling choice, and that choice can be biased too. The predictions for Experiment 1 were written after an initial audit, so they were a mild test. The same people wrote the predictions, the code and the analysis. Experiment 3 depends on one assumed rule for how preferences form, and says nothing about how real children should be cared for. Our reading of related work is not yet a systematic search, so closer precedents may exist.
+
+\section{Conclusion}
+A perfect record on tests a learner chose for itself is weak evidence that it understands its world. In our smallest case the learner's own score gave no sign that anything was missing. Generalising and revisiting old experience reduced the damage. Help often raised what the learner knew while it was present, but in our setting none of it lasted, and it did least harm when it left the learner things to discover. The practical advice is old and easy to forget: score a learner, human or machine, on more than what it chooses to do.
+
+\section*{Reproducibility}
+Code, predictions, full results and an interactive version:\\
+\url{https://github.com/achillesheel02/cif-stage0/tree/audit/falsification} and \url{https://learning.thexi.dev}.\\
+Experiments 1 to 3 are \texttt{examples/falsify.rs}, \texttt{neural.rs} and \texttt{parent.rs}. Figure~\ref{fig:parent} is \texttt{parent -- corrected 50000 2000}.
+
+\section*{Use of AI}
+Claude (Anthropic) wrote most of the code, ran the experiments and drafted this text under the author's direction. The author is responsible for its content.
+
+\appendix
+\section{Predictions and outcomes}
+\label{app:pred}
+\begin{table}[h]
+\centering\small
+\caption{Commits are in the repository's \texttt{audit/falsification} branch. Experiment 3 outcomes are from the 2{,}000-world rerun. The committed 200-world run gives the same verdicts.}
+\begin{tabular}{@{}p{0.63\linewidth}lc@{}}
+\toprule
+Prediction & Result & Held? \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Experiment 1, committed at \texttt{817524f}. All predictions held. Selected:}} \\
+Removing the drive to the predictable raises the exam & 76.9 to 100 & Yes \\
+Without settling, the drive does no harm & 100 & Yes \\
+The gap is larger in an $8\times8$ world & 52.0 vs 23.1 & Yes \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Experiment 2, committed at \texttt{c0a3d30}}} \\
+Seeking certainty costs at least 10 points (main) & 8.8 & \textbf{No} \\
+Recent score exceeds exam by over 15 points & 8.8 & \textbf{No} \\
+Without settling, within 5 points of random & 0 & Yes \\
+The gap is smaller when the network can generalise & 1.4 & Yes \\
+Without replay, ends over 5 points below its own best & 12.9 & Yes \\
+Seeking uncertainty is harmed by random outcomes, over 5 points & 0.1 & \textbf{No} \\
+Seeking uncertainty is otherwise within 2 points of random & 0 & Yes \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Experiment 3, committed at \texttt{9d1a4e3}}} \\
+Fading beats steady by at least 5, alone (main) & $+1.2$ & \textbf{No} \\
+Fading beats no parent by at least 10, alone & $-29.4$ & \textbf{No} \\
+Fading beats the same total of steady help by at least 3 & $-0.1$ & \textbf{No} \\
+Steady is at least as good while the parent is present & $+43.4$ & Yes \\
+With fixed preference, fading and steady within 3 & $+0.4$ & Yes \\
+Watchful no more than 3 below fading & $+23.3$ & Yes \\
+Touch first beats sight only by at least 10 at step 500 & $+17.4$ & Yes \\
+Touch only ends age 1 at least 10 below touch first & 28.3 & Yes \\
+Clear sight from birth is no worse at the end of age 1 & 4.4 better & Yes \\
+Memories that never weaken cost at least 5 by the end of age 2 & 11.3 & Yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}\small
+\bibitem{bonawitz2011} E.~Bonawitz, P.~Shafto, H.~Gweon, N.~D. Goodman, E.~Spelke, and L.~Schulz. The double-edged sword of pedagogy: Instruction limits spontaneous exploration and discovery. \emph{Cognition}, 120(3):322--330, 2011.
+\bibitem{burda2018} Y.~Burda, H.~Edwards, D.~Pathak, A.~Storkey, T.~Darrell, and A.~A. Efros. Large-scale study of curiosity-driven learning. arXiv:1808.04355, 2018.
+\bibitem{denrell2001} J.~Denrell and J.~G. March. Adaptation as information restriction: The hot stove effect. \emph{Organization Science}, 12(5):523--538, 2001.
+\bibitem{french1999} R.~M. French. Catastrophic forgetting in connectionist networks. \emph{Trends in Cognitive Sciences}, 3(4):128--135, 1999.
+\bibitem{friston2012} K.~Friston, C.~Thornton, and A.~Clark. Free-energy minimization and the dark-room problem. \emph{Frontiers in Psychology}, 3:130, 2012.
+\bibitem{held1963} R.~Held and A.~Hein. Movement-produced stimulation in the development of visually guided behavior. \emph{Journal of Comparative and Physiological Psychology}, 56(5):872--876, 1963.
+\bibitem{march1991} J.~G. March. Exploration and exploitation in organizational learning. \emph{Organization Science}, 2(1):71--87, 1991.
+\bibitem{mccloskey1989} M.~McCloskey and N.~J. Cohen. Catastrophic interference in connectionist networks: The sequential learning problem. \emph{Psychology of Learning and Motivation}, 24:109--165, 1989.
+\bibitem{ostrovski2021} G.~Ostrovski, P.~S. Castro, and W.~Dabney. The difficulty of passive learning in deep reinforcement learning. In \emph{NeurIPS}, 2021.
+\bibitem{oudeyer2007} P.-Y. Oudeyer, F.~Kaplan, and V.~V. Hafner. Intrinsic motivation systems for autonomous mental development. \emph{IEEE Transactions on Evolutionary Computation}, 11(2):265--286, 2007.
+\bibitem{schmidhuber1991} J.~Schmidhuber. A possibility for implementing curiosity and boredom in model-building neural controllers. In \emph{Proc.\ SAB}, pages 222--227, 1991.
+\bibitem{wood1976} D.~Wood, J.~S. Bruner, and G.~Ross. The role of tutoring in problem solving. \emph{Journal of Child Psychology and Psychiatry}, 17(2):89--100, 1976.
+\end{thebibliography}
+\end{document}
