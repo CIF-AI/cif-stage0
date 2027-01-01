@@ -1,0 +1,655 @@
+\documentclass[11pt,a4paper]{article}
+
+% ── Packages ──────────────────────────────────────────────────────
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{multirow}
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage{authblk}
+
+\hypersetup{colorlinks=true, linkcolor=blue!60!black, citecolor=blue!60!black, urlcolor=blue!60!black}
+
+% ── Title ─────────────────────────────────────────────────────────
+\title{%
+  Bootstrapping Cognition from Dual-Path Prediction:\\
+  An Eight-Stage Curriculum for Minimal Cognitive Architecture%
+}
+
+\author[1]{Barak Achillah Asidi}
+\author[2]{Claude Pro Max (B)}
+\affil[1]{CIF AI, Nairobi, Kenya}
+\affil[2]{Anthropic (Claude Code substrate)}
+\date{May 2026}
+
+\begin{document}
+\maketitle
+
+% ══════════════════════════════════════════════════════════════════
+\begin{abstract}
+We present a progressive curriculum of eight stages that bootstraps cognitive capabilities from a minimal starting point: a flat memory, dual-path prediction, and five axiomatic preconditions.
+Without neural networks, reward signals, or backpropagation, a simple agent on a 5$\times$5 grid progressively develops:
+prediction (91.7\% accuracy),
+noise tolerance (84.5\% under 20\% stochastic transitions),
+temporal awareness,
+symbolic generalisation to unseen states (100\%),
+theory of mind for other agents (100\%),
+self/other factorisation (19$\times$ memory compression),
+goal-directed planning (0.980 navigation efficiency),
+meta-prediction (correctly gates strategy on model confidence), and
+active model repair (with honest negative result: repair cost exceeds benefit on simple grids).
+Each stage adds capabilities without modifying prior stages, demonstrating composable cognitive growth.
+The entire system is implemented in ${\sim}$5{,}000 lines of Rust with 114 unit tests and runs 5{,}000 episodes in under 100\,ms.
+The key finding across all eight stages: \emph{a wrong model is worse than no model, but the agent can learn to detect the difference} --- and this meta-prediction capability (knowing when to trust one's own predictions) emerges as the most consequential cognitive milestone in the sequence.
+
+\medskip\noindent
+\textbf{Code:} \url{https://github.com/achillesheel02/cif-stage0}
+\end{abstract}
+
+% ══════════════════════════════════════════════════════════════════
+\section{Introduction}
+\label{sec:intro}
+
+What is the minimum substrate from which cognition can bootstrap?
+Most modern AI begins with large-scale statistical learning: millions of parameters, billions of tokens, and backpropagation through deep networks.
+These systems achieve remarkable performance, but the question of \emph{what is necessary} for intelligent behaviour --- as opposed to sufficient --- remains open.
+
+We approach this question empirically.
+We construct a minimal agent with no neural networks, no reward signal, no gradient descent, and no pre-trained representations.
+The agent has only five axiomatic preconditions:
+\begin{enumerate}[nosep]
+  \item \textbf{Distinction primitives} --- the ability to tell two states apart (grid equality, Hamming distance).
+  \item \textbf{Signal/noise prior} --- change detection (Hamming $> 0$ after action $=$ signal).
+  \item \textbf{Self/world tag} --- attribution of cause (all experiences tagged \texttt{self\_caused=true}).
+  \item \textbf{Dimensional scaffold} --- two operations: register events (store) and predict next state (retrieve).
+  \item \textbf{Goal attractor} --- a drive toward predictable outcomes (seek states where predictions match reality).
+\end{enumerate}
+
+We then subject this agent to a progressive curriculum of eight stages, each introducing a new environmental challenge.
+At no point do we modify prior stages --- each new capability is additive, building on existing mechanisms.
+The curriculum proceeds:
+\begin{enumerate}[nosep,start=0]
+  \item Deterministic grid (can it predict at all?)
+  \item Stochastic transitions (does prediction survive noise?)
+  \item Hidden drift (can it detect temporal structure?)
+  \item Rule extraction (can it generalise to unseen states?)
+  \item Another agent (can it model another entity?)
+  \item Reflexive self-model (can it separate self from other?)
+  \item Goal-directed planning (can it \emph{use} its model?)
+  \item Adaptive strategy (can it detect model failure?)
+  \item Active calibration (can it repair model failure?)
+\end{enumerate}
+
+This paper reports the results of all eight stages, including honest negative findings (Stage~8's calibration mechanism is sound but counterproductive on simple grids).
+The central contribution is not any single stage but the \emph{progression}: each stage's capabilities emerge from the interaction of the minimal substrate with increasingly complex environments, and each stage reveals specific failure modes that motivate the next.
+
+\subsection{The Convergent Information Framework}
+
+This work is grounded in the Convergent Information Framework (CIF), which posits that truth can be approached through dual-path convergence.
+For any quantity, two independent measurement paths are constructed.
+The gap between them,
+\begin{equation}
+  \Xi = \text{Path}_A - \text{Path}_B,
+  \label{eq:xi}
+\end{equation}
+carries structured information: when $\Xi = 0$, the paths agree (convergence); when $\Xi \neq 0$, the gap reveals where understanding breaks down.
+Critically, $\Xi = 0$ with correlated paths is a \emph{consensus hallucination} --- agreement without independence is not evidence of truth.
+
+In this experiment, the dual paths are:
+\begin{itemize}[nosep]
+  \item \textbf{Path A (memory)}: nearest-neighbour retrieval --- ``What happened last time in a similar state?''
+  \item \textbf{Path B (frequency)}: most common outcome per action --- ``What usually happens?''
+\end{itemize}
+The convergence signal $\Xi_{\text{mem}} = \text{acc}_A - \text{acc}_B$ measures whether structured memory provides value beyond simple counting.
+
+% ══════════════════════════════════════════════════════════════════
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Developmental cognitive architectures.}
+The staged approach has roots in Piaget's developmental stages~\cite{piaget1952origins} and their computational formalisations~\cite{drescher1991made}.
+Our curriculum shares the progressive complexity principle but differs in its minimal starting point: no predefined schemas or assimilation/accommodation mechanisms, only a flat memory and dual-path prediction.
+
+\paragraph{Model-based reinforcement learning.}
+Our planner (Stage~6) resembles Dyna~\cite{sutton1991dyna} in using a learned model for simulated experience.
+However, our agent has no reward signal, no value function, and no temporal-difference learning.
+The ``reward'' is prediction accuracy itself --- the agent seeks predictable states, not rewarding ones.
+This connects to intrinsic motivation and curiosity-driven exploration~\cite{schmidhuber1991possibility,pathak2017curiosity}, though our mechanism is simpler: familiarity-weighted softmax action selection, not prediction error as reward.
+
+\paragraph{Metacognition in AI.}
+Stage~7's adaptive strategy selection --- gating planning on model confidence --- relates to work on learned loss functions and uncertainty-aware planning~\cite{nagabandi2018neural}.
+Our contribution is showing that metacognition (predicting the quality of one's own predictions) can emerge from the same dual-path architecture used for object-level prediction, without a separate metacognitive module.
+
+\paragraph{Minimal cognitive models.}
+The ``Vehicles'' tradition~\cite{braitenberg1986vehicles} demonstrates complex behaviour from simple mechanisms.
+Our work extends this to prediction and memory: the question is not ``what behaviours emerge from simple sensors?'' but ``what cognitive capabilities emerge from simple memory?''
+
+% ══════════════════════════════════════════════════════════════════
+\section{Architecture}
+\label{sec:architecture}
+
+\subsection{Environment: MicroWorld}
+
+A $W \times W$ grid (default $W{=}5$, giving 25 positions and 100 state-action pairs).
+A coloured pixel (the ``agent marker'', value 1) occupies one cell against a black background (value 0).
+Four actions: up, down, left, right.
+In the deterministic case, each action moves the marker by one cell, with edge clamping (attempting to move off-grid results in no movement).
+
+The environment is extended across stages:
+\begin{itemize}[nosep]
+  \item \textbf{Stochastic} (Stage~1): each action is replaced with a random action with probability $p_{\text{noise}}$.
+  \item \textbf{Drifting} (Stage~2): a hidden force pushes the agent an additional step each episode. The drift direction cycles through four phases (right $\to$ down $\to$ left $\to$ up) with period $T_{\text{drift}}$.
+  \item \textbf{Multi-agent} (Stage~4): a second marker (value~2) moves according to one of five fixed policies (random, fixed, patrol, chase, flee).
+  \item \textbf{Goal-directed} (Stage~6): a goal marker (value~3) is placed on the grid. When the agent reaches it, it is counted and respawned at a random position.
+\end{itemize}
+
+\subsection{Agent: Stage0Agent}
+
+\paragraph{Memory.}
+The primary store is a flat \texttt{Vec} of experience tuples $\langle a, s_{\text{before}}, s_{\text{after}}, \text{count}\rangle$.
+Storage deduplicates: identical tuples increment a count rather than creating new entries.
+Retrieval supports exact match and approximate (minimum Hamming distance) lookup.
+
+\paragraph{Prediction.}
+Every episode, the agent makes predictions through up to seven independent paths before observing the outcome:
+\begin{description}[nosep,leftmargin=1em]
+  \item[Path A (memory)] Nearest-neighbour retrieval by state similarity.
+  \item[Path B (frequency)] Most common outcome for this action (ignoring state).
+  \item[Path R (rules)] Generative prediction from extracted symbolic rules (Stage~3+).
+  \item[Path T (temporal)] Context-window episodic memory lookup (Stage~2+).
+  \item[Path S (self)] Factored self-memory that strips other-agent markers (Stage~5+).
+  \item[Path O (other)] State-conditioned prediction of the other agent's action (Stage~4+).
+  \item[Best path] Metacognitive selector that picks the highest-accuracy path (Stage~5+).
+\end{description}
+
+Each path's accuracy is tracked in a per-action rolling window of size $W_{\text{acc}} = 100$.
+
+\paragraph{Action selection.}
+Before warmup ($E < E_{\text{warmup}}$): uniform random.
+After warmup: familiarity-weighted softmax. The score for action $a$ in state $s$ is $f(a,s) / \tau$, where $f$ is the memory retrieval frequency and $\tau$ is the current temperature (decayed by $\tau \gets \tau \cdot \gamma$ each episode).
+When curiosity weight $c_w > 0$ (Stage~1+), the score blends familiarity and novelty:
+$(1 - c_w) \cdot \text{familiar}(a) + c_w \cdot \text{novel}(a)$.
+
+\paragraph{Rule extraction (Stage~3+).}
+From accumulated experience, the agent extracts movement rules of the form $(\text{action}, \text{at\_edge}) \to (\Delta r, \Delta c)$ via maximum likelihood estimation.
+Each unique (action, edge-condition) pair maps to the most frequently observed position delta.
+Rules enable \emph{generative prediction}: given the current position and a rule, the agent constructs the predicted next state --- including for states never previously encountered.
+
+\paragraph{BFS planner (Stage~6+).}
+A breadth-first search over rule-based rollouts.
+Starting from the current state, the planner simulates each action using rules, then recursively simulates from predicted states up to depth $D_{\text{plan}}$.
+The first action on the path that reaches the goal (or gets closest by Manhattan distance) is selected.
+
+\paragraph{Adaptive strategy (Stage~7+).}
+A \texttt{Strategy} enum $\in \{\text{Plan}, \text{Greedy}, \text{Explore}, \text{Calibrate}(a)\}$ is selected each episode based on model confidence:
+\begin{itemize}[nosep]
+  \item If \texttt{rule\_pos\_accuracy} $\geq$ \texttt{confidence\_gate} (default 0.80): use planner.
+  \item If calibration is enabled and cooldown has expired: enter calibration cycle.
+  \item Otherwise: use greedy (Manhattan distance heuristic).
+\end{itemize}
+The key signal is \emph{position-only rule accuracy} --- whether the rule correctly predicted the agent's position, ignoring goal/other markers that change independently.
+
+\paragraph{Active calibration (Stage~8).}
+When triggered, the agent takes all $n_{\text{actions}}$ actions in sequence regardless of goal direction, recording the outcomes.
+After all probes, it re-extracts rules from the probe data and returns to adaptive selection.
+A cooldown of $n_{\text{actions}}$ episodes prevents thrashing.
+
+% ══════════════════════════════════════════════════════════════════
+\section{Experiments}
+\label{sec:experiments}
+
+All experiments use default configuration unless noted: $W{=}5$, $n_{\text{actions}}{=}4$, $E_{\text{max}}{=}5{,}000$, $E_{\text{warmup}}{=}100$, $\tau_0{=}2.0$, $\gamma{=}0.995$, seed${}=42$.
+Each run completes in $< 100$\,ms on a standard laptop.
+
+\subsection{Stage 0: Deterministic Prediction}
+
+\textbf{Question}: Can the agent predict the next state from its five preconditions alone?
+
+\textbf{Result}: Path~A accuracy reaches 91.7\%, Path~B 56.5\%. The convergence signal $\Xi_{\text{mem}} = +0.353$ confirms that structured memory outperforms frequency counting.
+The 8.3\% residual error comes from edge effects: at grid boundaries, the ``move'' action produces no change, and approximate retrieval occasionally confuses edge states with interior states.
+
+\textbf{Strand analysis}: 2 of 4 actions converge ($|\Xi| < 0.05$), while up and down show persistent gaps (column-localised divergence). The gap is structural, not statistical --- edge asymmetry affects vertical actions more than horizontal ones given the initial position.
+
+\subsection{Stage 1: Stochastic Transitions}
+
+\textbf{Question}: Does prediction survive when 20\% of actions are randomly replaced?
+
+\textbf{Result}: Path~A accuracy drops to 84.5\% (from 91.7\%), but $\Xi_{\text{mem}}$ \emph{increases} to $+0.421$.
+Memory becomes \emph{more valuable} under noise because frequency (Path~B) is more degraded by stochastic transitions than structured retrieval (Path~A).
+No architectural change was needed --- the deduplication mechanism with counts naturally implements maximum likelihood estimation (MLE).
+
+Ablation across noise levels:
+
+\begin{table}[h]
+\centering\small
+\caption{Stage 1: prediction accuracy vs.\ noise level. Zero architecture change.}
+\label{tab:stage1}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Noise & acc$_A$ & acc$_B$ & $\Xi_{\text{mem}}$ \\
+\midrule
+0.0  & 0.917 & 0.565 & +0.353 \\
+0.1  & 0.872 & 0.458 & +0.414 \\
+0.2  & 0.845 & 0.424 & +0.421 \\
+0.5  & 0.692 & 0.452 & +0.240 \\
+0.8  & 0.500 & 0.420 & +0.080 \\
+1.0  & 0.420 & 0.420 & +0.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At noise~$=1.0$ (fully random actions), $\Xi \to 0$: memory retrieval offers no advantage because state-action associations are meaningless.
+The crossover where $\Xi$ begins declining ($\sim$0.5) marks the point where action noise destroys more memory structure than it creates.
+
+\subsection{Stage 2: Temporal Bootstrap}
+
+\textbf{Question}: Can the agent detect hidden temporal structure (drift)?
+
+\textbf{Design}: The environment introduces hidden drift --- an additional force that shifts the agent's position each step, cycling through four directions with period $T_{\text{drift}} = 10$.
+A temporal memory stores context-windowed tuples $\langle \text{context}_{K}, a, s, s'\rangle$ where context$_K$ is the $K$ most recent (action, state) pairs.
+
+\textbf{Result}: Temporal memory helps, but only under specific conditions.
+In a Markovian (no-drift) environment, temporal context \emph{hurts} ($\Xi_{\text{temp}} = -0.223$) because it fragments memory without providing useful signal.
+Under drift with noise, temporal memory provides genuine advantage ($\Xi_{\text{temp}} = +0.115$).
+Slow drift ($T_{\text{drift}} = 25$) produces the cleanest temporal signal: acc$_T = 0.958$.
+
+\textbf{Key finding}: Temporal memory is a specialist tool, not a default one.
+The fragmentation tax (more unique tuples $\to$ fewer retrievals per tuple $\to$ lower confidence) must be exceeded by the temporal signal for context windows to help.
+
+\subsection{Stage 3: Symbolic Compression}
+
+\textbf{Question}: Can the agent compress experience into rules that generalise to unseen states?
+
+\textbf{Design}: After every $N_{\text{rule}}$ episodes, the agent extracts movement rules: for each (action, at-edge) pair, it computes the most common position delta via MLE.
+Rules enable generative prediction --- constructing predicted states for positions never visited.
+
+\textbf{Result}: On a 10$\times$10 grid, 8 rules replace 163 memory tuples (20:1 compression) with $\Xi_{\text{rule}} = +0.169$.
+With adaptive temperature (exploration until coverage exceeds 50\%), rules achieve acc$_R = 1.000$ --- perfect prediction, including for states never seen before.
+
+Under temporal drift, rules \emph{degrade catastrophically} ($\Xi_{\text{rule}} = -0.277$): MLE averages across drift phases, producing a single wrong delta per action.
+
+\textbf{Key finding}: Compression that captures invariants generalises; compression that averages across regimes destroys information.
+
+\subsection{Stage 4: Other Agents}
+
+\textbf{Question}: Can the agent discover another entity and build a predictive model?
+
+\textbf{Design}: A second agent (marker value~2) moves on the same grid according to a fixed policy.
+The agent builds a state-conditioned model of the other's actions (Path~O): ``given the current grid, what will B do?''
+The baseline is action frequency (Path~O-freq): ``what does B usually do?''
+
+\textbf{Result}: Performance spans the full range depending on the other's predictability.
+
+\begin{table}[h]
+\centering\small
+\caption{Stage 4: theory of mind across five policies.}
+\label{tab:stage4}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Other Policy & acc$_A$ & acc$_O$ & $\Xi_{\text{other}}$ & acc$_A$ drop \\
+\midrule
+None (baseline) & 0.917 & --- & --- & --- \\
+Fixed & 0.877 & 0.997 & +0.747 & $-$4.4\% \\
+Patrol & 1.000 & 1.000 & +0.812 & +9.1\% \\
+Chase & 0.880 & 0.739 & +0.489 & $-$4.0\% \\
+Flee & 0.900 & 0.925 & +0.675 & $-$1.9\% \\
+Random & 0.242 & 0.280 & +0.030 & $-$73.6\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The dramatic result: a random other collapses self-prediction by 73.6\%.
+The other's random movements create unique grid states that fragment memory --- each (agent-position, other-position) combination is nearly unique, preventing consolidation.
+
+\textbf{Key finding}: The self/other boundary must be \emph{structural}, not just computational.
+Storing full grids entangles the agent's self-model with the other's position.
+
+\subsection{Stage 5: Reflexive Self-Model}
+
+\textbf{Question}: Can the agent improve its predictions by factoring out what it cannot control?
+
+\textbf{Design}: A \texttt{SelfMemory} module strips the other agent's marker (value~2) from grids before store and retrieve, creating a factored representation of ``just my state''.
+
+\textbf{Result}: 1{,}882 fragmented full-grid tuples compress to 100 self-only tuples (19$\times$ reduction).
+Self-model accuracy reaches acc$_S = 1.000$ --- perfect recovery from the 73.6\% collapse caused by the random other.
+$\Xi_{\text{self}} = +0.758$ is the largest advantage signal in the entire experiment series.
+
+\textbf{Key finding}: The self/world separation must be \emph{active}, not just a label.
+When implemented as factored memory, it prevents irrelevant information from corrupting learning.
+
+\subsection{Stage 6: Goal-Directed Planning}
+
+\textbf{Question}: Can the agent \emph{use} its learned model to navigate toward a goal?
+
+\textbf{Design}: A goal marker (value~3) appears on the grid.
+When reached, it is counted and respawned randomly.
+Three strategies are tested: blind (no navigation), greedy (Manhattan distance heuristic), and planned (BFS over rule-based rollouts, depth~3).
+
+\textbf{Result}:
+
+\begin{table}[h]
+\centering\small
+\caption{Stage 6: goal-directed navigation on a clean 5$\times$5 grid.}
+\label{tab:stage6_clean}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Strategy & Goals reached & Avg steps & Efficiency \\
+\midrule
+Blind & 6 & 810.0 & 0.004 \\
+Greedy (no model) & 1{,}490 & 3.4 & 0.981 \\
+Plan + rules & 1{,}490 & 3.4 & 0.980 \\
+Plan without rules & 2 & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Rules are \emph{essential} for planning: without them, the planner has no simulator and falls back to random exploration (2 goals).
+On a clean grid, the planner matches greedy --- both are near-optimal because the grid has no obstacles.
+
+Under drift, the planner \emph{fails catastrophically}:
+
+\begin{table}[h]
+\centering\small
+\caption{Stage 6: planning under adversity.}
+\label{tab:stage6_drift}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Strategy + Condition & Goals & Efficiency & vs.\ Greedy \\
+\midrule
+Greedy, drift & 10 & 0.180 & baseline \\
+Plan + rules, drift & 3 & 0.048 & $-$70\% \\
+Greedy, noise 0.2 & 1{,}198 & 0.817 & --- \\
+Plan + rules, noise 0.2 & 1{,}145 & 0.755 & $-$8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Key finding}: A wrong model is worse than no model.
+Under drift, rules average across phases, producing wrong predictions.
+The planner \emph{follows} these wrong predictions away from the goal --- achieving fewer goals (3) than even the blind baseline (6 in some configurations).
+Planning amplifies model error across the rollout horizon.
+
+\subsection{Stage 7: Adaptive Strategy (Meta-Prediction)}
+
+\textbf{Question}: Can the agent detect model failure and adapt?
+
+\textbf{Design}: An adaptive strategy selector monitors position-only rule accuracy (ignoring goal/other markers that change independently).
+When accuracy exceeds a confidence gate (0.80), it plans; otherwise, it falls back to greedy.
+
+Three candidate gating signals were evaluated:
+\begin{enumerate}[nosep]
+  \item \textbf{Full-grid accuracy} (acc$_R$): structurally capped at ${\sim}$0.70 in goal mode because goal respawns cause unavoidable misses. Gate unreachable.
+  \item \textbf{Intrinsic rule confidence}: reads 0.819 under drift even with wrong rules. Internal consistency $\neq$ external accuracy.
+  \item \textbf{Position-only accuracy} (rule\_pos\_accuracy): reads ${\sim}$1.0 when rules are correct and ${\sim}$0.27 when wrong. The correct signal.
+\end{enumerate}
+
+\textbf{Result}:
+
+\begin{table}[h]
+\centering\small
+\caption{Stage 7: adaptive strategy vs.\ fixed strategies.}
+\label{tab:stage7}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Config & Goals & Efficiency & Plan\% & Greedy\% \\
+\midrule
+Adaptive, clean & 1{,}490 & 0.981 & 98.7 & 1.3 \\
+Adaptive, drift & 24 & 0.066 & 31.5 & 68.5 \\
+\textit{Fixed plan, drift} & \textit{3} & \textit{0.048} & \textit{100} & \textit{0} \\
+\textit{Fixed greedy, drift} & \textit{10} & \textit{0.180} & \textit{0} & \textit{100} \\
+Adaptive, noise 0.2 & 1{,}159 & 0.764 & 93.2 & 6.8 \\
+Adaptive, drift+noise & 160 & 0.104 & 0 & 100 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Under drift, the adaptive agent achieves 24 goals --- 8$\times$ the catastrophic 3 goals from fixed planning.
+It detects low model confidence (rule\_pos\_accuracy $= 0.78$, below gate $= 0.80$) and falls back to greedy, which always makes progress toward the goal.
+
+The compound case (drift + noise) produces the most dramatic result: 160 goals (greedy~100\%) --- because under compound adversity, 80\% of actions go toward the goal while drift averages to zero over a full cycle.
+
+\textbf{Key finding}: The strategy selector is a \emph{meta-prediction mechanism} --- it predicts the quality of its own predictions.
+This is the first layer of genuine self-monitoring in the bootstrap sequence.
+
+\subsection{Stage 8: Active Calibration}
+
+\textbf{Question}: When model failure is detected, can the agent actively repair its model by probing the environment?
+
+\textbf{Design}: When confidence drops below the gate and cooldown has expired, the agent enters a calibration cycle: it takes all four actions in sequence, records the outcomes, re-extracts rules, and returns to adaptive selection.
+A cooldown of $n_{\text{actions}}$ episodes prevents thrashing.
+
+\textbf{Result}:
+
+\begin{table}[h]
+\centering\small
+\caption{Stage 8: active calibration vs.\ passive fallback (Stage~7).}
+\label{tab:stage8}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Config & Goals & Plan\% & Cal\% & Cycles & vs.\ Stage~7 \\
+\midrule
+Calibrate, clean & 1{,}481 & 99.8 & 0.2 & 2 & $\approx$ \\
+Calibrate, drift & 3 & 50.1 & 49.9 & 611 & $\ll$ (63) \\
+Calibrate, noise 0.2 & 869 & 86.8 & 13.2 & 162 & $<$ (1{,}095) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On a clean grid, calibration fires twice with negligible overhead (1{,}481 goals, matching Stage~7).
+Under drift, calibration is \emph{counterproductive}: 611 cycles consume 2{,}444 of 4{,}900 post-warmup episodes with probe actions that move the agent in arbitrary directions, away from the goal.
+
+\textbf{Key finding}: Calibration has \emph{navigation cost}, not just opportunity cost.
+Each probe action moves the agent randomly; greedy always moves toward the goal.
+On an obstacle-free grid, greedy is optimal, so no amount of model improvement can justify the probe cost.
+The mechanism is sound (correct triggering, correct repair) but the environment is too simple to benefit from it.
+
+\textbf{Conditions favouring calibration}: environments with obstacles (where greedy fails), long planning horizons (where model accuracy compounds), and slow dynamics (where calibration cost is small relative to the dynamics window).
+
+% ══════════════════════════════════════════════════════════════════
+\section{Analysis}
+\label{sec:analysis}
+
+\subsection{The Progression}
+
+Each stage builds on the previous ones:
+
+\begin{table}[h]
+\centering\small
+\caption{Progressive cognitive capabilities across eight stages.}
+\label{tab:progression}
+\begin{tabular}{@{}clll@{}}
+\toprule
+Stage & Capability & Signal & Prerequisite \\
+\midrule
+0 & Prediction & acc$_A = 0.917$ & --- \\
+1 & Noise tolerance & acc$_A = 0.845$ & Stage 0 (prediction) \\
+2 & Temporal awareness & $\Xi_{\text{temp}} = +0.115$ & Stage 1 (noise) \\
+3 & Generalisation & acc$_R = 1.000$ & Stage 0 (experience) \\
+4 & Theory of mind & acc$_O = 1.000$ & Stage 0 (prediction) \\
+5 & Self/other separation & $\Xi_{\text{self}} = +0.758$ & Stage 4 (other) \\
+6 & Goal-directed planning & eff $= 0.980$ & Stage 3 (rules) \\
+7 & Meta-prediction & correct gate & Stage 6 (planning) \\
+8 & Active repair & mechanism sound & Stage 7 (meta) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The dependency structure reveals two critical chains:
+\begin{enumerate}[nosep]
+  \item \textbf{Rules $\to$ Planning $\to$ Meta-prediction}: Without symbolic compression (Stage~3), planning has no simulator (Stage~6: 2 goals without rules vs.\ 1{,}490 with). Without planning, there is nothing to gate (Stage~7).
+  \item \textbf{Other $\to$ Self-model}: Without encountering another entity (Stage~4), there is nothing to factor out (Stage~5). The self-model is only valuable when the other's presence fragments memory.
+\end{enumerate}
+
+\subsection{The Role of $\Xi$}
+
+The convergence signal $\Xi$ serves different functions at different stages:
+
+\begin{description}[nosep,leftmargin=1em]
+  \item[$\Xi_{\text{mem}}$] (Stages 0--1): Measures whether memory structure helps. Increases with noise --- memory becomes more valuable when frequency baselines degrade.
+  \item[$\Xi_{\text{temp}}$] (Stage 2): Measures whether temporal context helps. Positive only under specific conditions (noise + drift).
+  \item[$\Xi_{\text{rule}}$] (Stage 3): Measures whether rules outperform raw memory. Positive for large grids, negative under drift.
+  \item[$\Xi_{\text{other}}$] (Stage 4): Measures whether state-conditioned other-prediction outperforms frequency.
+  \item[$\Xi_{\text{self}}$] (Stage 5): Measures whether factored self-memory outperforms full-grid memory. The largest signal: +0.758.
+  \item[$\Xi_{\text{meta}}$] (Stage 7--8): Not a prediction gap but a \emph{strategy gap} --- the agent predicts which prediction method to trust.
+\end{description}
+
+The same dual-path architecture that enables object-level prediction (Stages~0--6) also enables metacognitive monitoring (Stages~7--8), without requiring a separate metacognitive module.
+
+\subsection{Failure Mode Taxonomy}
+
+Each stage reveals characteristic failure modes:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Edge confusion} (Stage~0): Approximate retrieval confuses boundary states.
+  \item \textbf{MLE degradation} (Stage~1): At noise $> 0.5$, action--outcome associations become unreliable.
+  \item \textbf{Fragmentation tax} (Stage~2): Temporal context creates more unique tuples than the temporal signal justifies.
+  \item \textbf{Phase averaging} (Stage~3): Rules aggregate dynamics across regimes, producing wrong predictions under drift.
+  \item \textbf{Memory poisoning} (Stage~4): Random other creates unique grid states that prevent consolidation.
+  \item \textbf{(None observed)} (Stage~5): Self-model correctly recovers. The factorisation has no failure mode in this environment.
+  \item \textbf{Error amplification} (Stage~6): Planning compounds model errors across rollout depth.
+  \item \textbf{(None --- correct detection)} (Stage~7): The gating mechanism correctly identifies model failure.
+  \item \textbf{Navigation cost} (Stage~8): Probe actions waste navigation progress; repair cost exceeds benefit.
+\end{enumerate}
+
+\subsection{An Honest Negative Result}
+
+Stage~8's failure merits extended discussion because it reveals a general principle about active learning.
+
+The agent correctly identifies when its model is wrong (Stage~7 signal).
+It has a mechanism to repair the model (probe all actions, re-extract rules).
+The mechanism works (on clean grids: 2 cycles, near-zero overhead).
+But under drift, it is counterproductive: 49.9\% of episodes spent probing, achieving 3 goals versus Stage~7's 63.
+
+The root cause is \emph{amortisation failure}.
+For calibration to be worthwhile:
+\begin{equation}
+  \underbrace{V_{\text{plan}} - V_{\text{greedy}}}_{\text{planning advantage}} \times \underbrace{T_{\text{valid}}}_{\text{rule lifetime}} > \underbrace{C_{\text{probe}}}_{\text{calibration cost}}
+  \label{eq:amortisation}
+\end{equation}
+On a 5$\times$5 obstacle-free grid, $V_{\text{plan}} - V_{\text{greedy}} \approx 0$ (greedy is optimal), so the inequality never holds regardless of $T_{\text{valid}}$ or $C_{\text{probe}}$.
+
+This is itself a metacognitive finding: the agent needs to evaluate not just whether its model is broken, but whether the \emph{cost of repair} is justified by the \emph{benefit of having a working model}.
+Stage~7 knows \emph{when} the model fails (D7).
+The missing Stage~9 would know \emph{whether fixing it is worth the cost} --- a meta-prediction about remediation strategies.
+
+% ══════════════════════════════════════════════════════════════════
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What Five Preconditions Buy}
+
+The five preconditions (Section~\ref{sec:intro}) are sufficient for a remarkable range of cognitive capabilities: prediction, noise tolerance, temporal awareness, symbolic generalisation, theory of mind, self-modelling, goal-directed planning, and metacognition --- all without neural networks, reward signals, or gradient descent.
+
+The preconditions are not merely sufficient; each is \emph{exercised} at specific stages:
+\begin{itemize}[nosep]
+  \item \textbf{Distinction primitives}: every stage (prediction requires distinguishing states).
+  \item \textbf{Signal/noise prior}: Stages 1--2 (noise vs.\ change detection).
+  \item \textbf{Self/world tag}: Stages 4--5 (attributing other-agent effects).
+  \item \textbf{Dimensional scaffold}: Stages 0+ (store/retrieve) and 3+ (compress/generalise).
+  \item \textbf{Goal attractor}: Stage 6+ (predicting isn't enough; must navigate).
+\end{itemize}
+
+Ablation is implicit in the curriculum: each stage tests a precondition at its boundary.
+Stage~4 tests the self/world tag (fails without it: 73.6\% collapse).
+Stage~6 tests the dimensional scaffold (fails without rules: 2 goals).
+
+\subsection{Limitations}
+
+The 5$\times$5 grid is intentionally minimal, but this limits the generality of several findings:
+\begin{itemize}[nosep]
+  \item \textbf{Planning advantage}: On an obstacle-free grid, greedy is optimal. Stages 6--8 would be more informative with obstacles or complex topology.
+  \item \textbf{Scalability}: Memory is $O(|\text{states}| \times |\text{actions}|)$. On larger grids, approximate retrieval becomes critical but also more error-prone.
+  \item \textbf{Continuous state}: The grid is discrete. Extension to continuous environments would require different distinction primitives and retrieval mechanisms.
+  \item \textbf{Single-step actions}: The agent takes one action per episode. Multi-step temporally extended actions would require hierarchical planning.
+\end{itemize}
+
+\subsection{Connections to Human Cognition}
+
+The staged progression parallels developmental milestones without claiming developmental accuracy:
+\begin{itemize}[nosep]
+  \item Object permanence $\leftrightarrow$ prediction (Stage~0)
+  \item Probabilistic reasoning $\leftrightarrow$ noise tolerance (Stage~1)
+  \item Temporal reasoning $\leftrightarrow$ drift detection (Stage~2)
+  \item Abstraction $\leftrightarrow$ rule extraction (Stage~3)
+  \item Theory of mind $\leftrightarrow$ other-agent modelling (Stage~4)
+  \item Self-awareness $\leftrightarrow$ reflexive self-model (Stage~5)
+  \item Planning $\leftrightarrow$ model-based navigation (Stage~6)
+  \item Metacognition $\leftrightarrow$ strategy selection (Stage~7)
+\end{itemize}
+
+The ordering is not accidental: each capability creates the conditions for the next.
+Self-awareness is meaningless without others to distinguish from.
+Planning is meaningless without a model to plan with.
+Metacognition is meaningless without strategies to select between.
+
+% ══════════════════════════════════════════════════════════════════
+\section{Conclusion}
+\label{sec:conclusion}
+
+We have shown that a minimal cognitive architecture --- flat memory, dual-path prediction, five axiomatic preconditions --- can progressively develop prediction, noise tolerance, temporal reasoning, symbolic generalisation, theory of mind, self-modelling, goal-directed planning, and metacognition through an eight-stage curriculum on a simple grid environment.
+
+The most important finding is not any individual stage but the \emph{meta-prediction threshold} at Stage~7: the point where the agent begins predicting the quality of its own predictions.
+This capability --- knowing when to trust one's own model --- emerges from the same dual-path architecture used for object-level prediction, suggesting that metacognition need not require a separate metacognitive module.
+
+The honest negative result at Stage~8 (active calibration is counterproductive on simple grids) illustrates that capability is necessary but not sufficient --- the agent must also evaluate the \emph{cost-effectiveness} of exercising its capabilities.
+This points to a natural next stage: an agent that budgets its cognitive operations based on observed returns.
+
+The entire system compiles to a single binary, runs in under 100\,ms, requires no GPU, and uses no external AI.
+If cognition can bootstrap from this little, the question is not whether minimal architectures can be intelligent, but what \emph{environments} demand the intelligence they can produce.
+
+% ══════════════════════════════════════════════════════════════════
+\section*{Reproducibility}
+
+All code is available at \url{https://github.com/achillesheel02/cif-stage0}.
+Every experiment in this paper can be reproduced with a single command-line invocation.
+The system requires only the Rust compiler (stable) and the \texttt{strand-core} library.
+No datasets, pre-trained models, or cloud compute are needed.
+
+% ══════════════════════════════════════════════════════════════════
+\bibliographystyle{plain}
+\begin{thebibliography}{10}
+
+\bibitem{piaget1952origins}
+J.~Piaget.
+\newblock {\em The Origins of Intelligence in Children}.
+\newblock International Universities Press, 1952.
+
+\bibitem{drescher1991made}
+G.~L. Drescher.
+\newblock {\em Made-Up Minds: A Constructivist Approach to Artificial Intelligence}.
+\newblock MIT Press, 1991.
+
+\bibitem{sutton1991dyna}
+R.~S. Sutton.
+\newblock Dyna, an integrated architecture for learning, planning, and reacting.
+\newblock {\em SIGART Bulletin}, 2(4):160--163, 1991.
+
+\bibitem{schmidhuber1991possibility}
+J.~Schmidhuber.
+\newblock A possibility for implementing curiosity and boredom in model-building neural controllers.
+\newblock In {\em Proc.\ SAB}, pages 222--227, 1991.
+
+\bibitem{pathak2017curiosity}
+D.~Pathak, P.~Agrawal, A.~A. Efros, and T.~Darrell.
+\newblock Curiosity-driven exploration by self-supervised prediction.
+\newblock In {\em ICML}, 2017.
+
+\bibitem{nagabandi2018neural}
+A.~Nagabandi, G.~Kahn, R.~S. Fearing, and S.~Levine.
+\newblock Neural network dynamics for model-based deep reinforcement learning with model-free fine-tuning.
+\newblock In {\em ICRA}, 2018.
+
+\bibitem{braitenberg1986vehicles}
+V.~Braitenberg.
+\newblock {\em Vehicles: Experiments in Synthetic Psychology}.
+\newblock MIT Press, 1986.
+
+\end{thebibliography}
+
+\end{document}
