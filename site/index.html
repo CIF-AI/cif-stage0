@@ -117,6 +117,22 @@
     </div>
   </section>
 
+  <section aria-labelledby="h-new">
+    <p class="tag">A new ability</p>
+    <h2 id="h-new">Finished, or stuck?</h2>
+    <p>One dot seeks whatever it is getting better at. The other seeks the familiar. Before running it, we predicted that the first would learn more, go flat, and only start again when it found a new ability.</p>
+    <div class="toy">
+      <div class="legend"><span><i class="key blue"></i>Seeks what it is getting better at</span><span><i class="key gold"></i>Seeks the familiar</span></div>
+      <div id="new-chart"></div>
+      <div class="choices"><button id="new-go">Start both dots</button></div>
+      <p id="new-note" class="note" aria-live="polite">An 8 by 8 world with four buttons, so 256 things to know.</p>
+    </div>
+    <div id="new-after" hidden>
+      <p>The prediction held. But look at the two flat lines just before the new ability. <strong>One dot was flat because it had finished. The other was flat because it had stopped looking.</strong> From the outside they look the same. Only something new tells them apart.</p>
+      <p class="note">This doesn’t show that seeking progress is the best plan. In 1,000 worlds, a dot pressing at random knew just as much before the new ability, and learned it faster. Everything in this world can be learned, which makes it too easy a test.</p>
+    </div>
+  </section>
+
   <section aria-labelledby="h-names">
     <p class="tag">The names</p>
     <h2 id="h-names">What researchers call it</h2>
@@ -131,7 +147,7 @@
       <dt>Persistence of excitation</dt>
       <dd>The engineer’s version. To learn how a system works, you must keep pushing it in every direction. Small errors alone don’t prove your model is right. <a href="https://arxiv.org/pdf/2408.01731">A recent example</a></dd>
       <dt>Learning progress</dt>
-      <dd>A better thing to seek than the familiar or the new: whatever you are currently getting better at. <a href="https://infoscience.epfl.ch/record/115468/files/oudeyer-kaplan-hafner-ieeetec07.pdf">Oudeyer, Kaplan and Hafner, 2007</a></dd>
+      <dd>The idea that a learner should seek whatever it is currently getting better at, not just the familiar or the new. <a href="https://infoscience.epfl.ch/record/115468/files/oudeyer-kaplan-hafner-ieeetec07.pdf">Oudeyer, Kaplan and Hafner, 2007</a></dd>
       <dt>The noisy TV problem</dt>
       <dd>A learner that loves surprise can get stuck watching static. We predicted this would hurt our network. It was drawn to the static, but still learned the rest. <a href="https://arxiv.org/abs/1808.04355">Burda and others, 2018</a></dd>
       <dt>Catastrophic forgetting</dt>
@@ -167,7 +183,7 @@
     </ol>
     <p>Nobody here has answered these yet:</p>
     <ul class="steps">
-      <li>What if the dot seeks what it is getting better at?</li>
+      <li>Does seeking progress win when part of the world can’t be learned?</li>
       <li>What if two dots can copy each other?</li>
       <li>What if the parent is sometimes wrong?</li>
     </ul>

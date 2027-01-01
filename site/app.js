@@ -1,4 +1,4 @@
-import { Learner, average } from './sim.js';
+import { Learner, average, Grower } from './sim.js';
 const $ = (s, e = document) => e.querySelector(s);
 const pct = (x) => `${Math.round(x * 100)}%`;
 history.scrollRestoration = 'manual'; // a return visit starts with the recall questions
@@ -178,6 +178,43 @@ $('#network').innerHTML = bar('Presses at random', 100, 'blue')
   };
 }
 
+// ---- 6b. a new ability (audit/results-progress.md)
+{
+  const HALF = 5000, ALL = 2 * HALF, go = $('#new-go'), note = $('#new-note');
+  let a, b, points, stage = 0, run = 0;
+  const draw = () => {
+    const W = Math.max(260, $('#new-chart').clientWidth || 760), H = W < 500 ? 220 : 260, L = 40, R = 14, T = 12, B = 28;
+    const x = (s) => L + s / ALL * (W - L - R), y = (v) => T + (1 - v / 512) * (H - T - B);
+    const line = (i, c) => `<path class="ln" stroke="var(--${c})" stroke-width="2.5" d="${points.map((p, k) => `${k ? 'L' : 'M'}${x(p[0]).toFixed(1)} ${y(p[i]).toFixed(1)}`).join('')}"/>`;
+    const end = points[points.length - 1], put = (i) => (end[0] ? `<text class="strong" x="${Math.min(x(end[0]), W - R) - 6}" y="${y(end[i]) - 8}" text-anchor="end">${end[i]}</text>` : '');
+    $('#new-chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Things known after ${end[0]} steps: progress seeker ${end[1]}, familiar seeker ${end[2]}">${[0, 256, 512].map((v) => `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 8}" y="${y(v) + 5}" text-anchor="end">${v}</text>`).join('')}`
+      + `${stage > 1 ? `<line x1="${x(HALF)}" x2="${x(HALF)}" y1="${T}" y2="${H - B}" stroke="var(--line-strong)" stroke-dasharray="4 4"/><text x="${x(HALF) + 8}" y="${H - B - 10}">It can jump</text>` : ''}<text x="${L}" y="${H - 6}">Start</text><text x="${W - R}" y="${H - 6}" text-anchor="end">10,000 steps</text>${line(2, 'one')}${line(1, 'two')}${put(1)}${put(2)}</svg>`;
+  };
+  const fresh = () => { const seed = newSeed(); a = new Grower('progress', seed); b = new Grower('familiar', seed); points = [[0, 0, 0]]; };
+  const until = (last, done) => {
+    const me = ++run, from = a.steps, t0 = performance.now(); go.hidden = true;
+    const to = (n) => { while (a.steps < n) { a.step(); b.step(); if (a.steps % 50 === 0) points.push([a.steps, a.known, b.known]); } };
+    if (calm) { to(last); draw(); done(); return; }
+    const frame = (now) => {
+      if (me !== run) return;
+      const t = Math.min(1, (now - t0) / 4500); to(from + Math.round((last - from) * t ** 1.7)); draw();
+      if (t < 1) requestAnimationFrame(frame); else done();
+    };
+    requestAnimationFrame(frame);
+  };
+  const ready = (text, html) => { go.textContent = text; go.hidden = false; note.innerHTML = html; };
+  go.onclick = () => {
+    if (stage === 0 || stage === 3) {
+      fresh(); stage = 1; note.textContent = '';
+      until(HALF, () => { stage = 2; ready('Give both dots a new ability', 'Both lines are flat. Which dot will use a new ability? Say your guess, then press. They will be able to jump two squares, but nobody tells them.'); });
+    } else {
+      a.buttons = b.buttons = 8; note.textContent = '';
+      until(ALL, () => { stage = 3; ready('Run it again in a new world', `One knows <b>${a.known}</b> of 512 things. The other still knows <b>${b.known}</b>, and ${b.fresh ? `tried the new buttons ${b.fresh} times` : 'never pressed a new button once'}.`); $('#new-after').hidden = false; });
+    }
+  };
+  fresh(); draw(); addEventListener('resize', draw);
+}
+
 // ---- 7. recall: answer from memory, then again after longer and longer gaps
 {
   const CARDS = [
@@ -194,6 +231,7 @@ $('#network').innerHTML = bar('Presses at random', 100, 'blue')
     ['agree-fast', 'Why can a group learn more when its people are slow to agree?', 'Slow learners keep their odd ideas long enough for the group to learn from the good ones.'],
     ['progress', 'What should a curious mind chase, if not the familiar or the surprising?', 'Whatever it is getting better at. That avoids what is already known and what can never be known.'],
     ['ride', 'Two learners get the same lessons, but only one chooses them. Why does the other do worse?', 'Its mistakes are never tried, so they are never corrected.'],
+    ['flat', 'Two dots have both stopped learning. How could you tell which one has finished and which one is stuck?', 'Give them something new. The one that had finished starts learning again. The stuck one never tries it.'],
     ['you', 'Where in your own life might you be picking your own test?', 'Only you can answer this one. Name one place, and one thing you could try there this week.'],
   ];
   const GAPS = [1, 3, 7, 21, 60], DAY = 864e5, KEY = 'dot-recall';

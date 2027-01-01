@@ -72,6 +72,37 @@ export class Learner {
   recentScore() { return this.recent.length ? this.recent.filter(Boolean).length / this.recent.length : 0; }
 }
 
+// The same learner with room to grow: buttons 4 to 7 jump two squares. See examples/progress.rs.
+export class Grower {
+  constructor(seeks, seed, size = 8) {
+    Object.assign(this, { seeks, size, random: rng(seed), buttons: 4, steps: 0, heat: 2, known: 0, fresh: 0 });
+    this.square = (size / 2) * size + size / 2;
+    this.seen = new Set(); this.tries = new Float64Array(size * size * 8);
+    this.news = Array.from({ length: 8 }, () => []);
+  }
+  choose() {
+    const n = this.buttons;
+    if (this.steps < 100) return Math.floor(this.random() * n);
+    const want = Array.from({ length: n }, (_, b) => {
+      const q = this.news[b];
+      return (this.seeks === 'familiar' ? Math.log(this.tries[this.square * 8 + b] + 1) : q.length ? q.filter(Boolean).length / q.length : 0) / this.heat;
+    });
+    const top = Math.max(...want), e = want.map((w) => Math.exp(w - top));
+    let r = this.random() * e.reduce((x, y) => x + y, 0);
+    for (let b = 0; b < n; b++) { if (r < e[b]) return b; r -= e[b]; }
+    return n - 1;
+  }
+  step() {
+    const b = this.choose(), k = this.square * 8 + b, learned = !this.seen.has(k);
+    if (learned) { this.seen.add(k); this.known++; }
+    if (b > 3) this.fresh++;
+    this.tries[k]++; this.news[b].push(learned); if (this.news[b].length > 20) this.news[b].shift();
+    if (this.steps >= 100) this.heat = Math.max(.01, this.heat * .995);
+    this.square = move(this.size, this.square, b % 4); if (b > 3) this.square = move(this.size, this.square, b % 4);
+    this.steps++;
+  }
+}
+
 export function average(options, worlds = 20, steps = 5000, seed = 1) {
   let exam = 0, recent = 0;
   for (let i = 0; i < worlds; i++) {
